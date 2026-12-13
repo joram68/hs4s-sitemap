@@ -4,13 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>HS4S - Muziek</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
+    padding: 0;
     background: transparent;
     color: inherit;
     font-family: Georgia, serif;
@@ -18,13 +22,14 @@ body {
 
 .muziek-box {
     width: 100%;
-    max-width: 480px;
+    max-width: 650px;
     padding: 10px 20px;
 }
 
 h2 {
-    margin: 0 0 25px;
+    margin: 0 0 22px;
     font-size: 18px;
+    font-weight: bold;
 }
 
 .invoer {
@@ -38,9 +43,15 @@ input {
     padding: 8px;
     border: 1px solid #aaa;
     border-radius: 4px;
-    background: white;
+    background: #fff;
     color: #333;
-    font: 12px Arial, sans-serif;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #636363;
 }
 
 #plus-knop {
@@ -50,96 +61,187 @@ input {
     border: none;
     border-radius: 4px;
     padding: 6px 16px;
+    font-size: 13px;
     cursor: pointer;
 }
 
-#plus-knop:hover { background: #636363; }
-
-#status {
-    font: 11px Arial, sans-serif;
-    margin-top: 9px;
-    color: #777;
+#plus-knop:hover {
+    background: #636363;
 }
 
-ul { padding: 0; margin-top: 15px; }
+#plus-knop:disabled {
+    opacity: .5;
+    cursor: wait;
+}
 
-li {
+#lijst {
+    padding: 0;
+    margin: 17px 0 0;
+}
+
+.optreden {
     list-style: none;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(120,120,120,.35);
     display: flex;
-    justify-content: space-between;
-    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    padding: 10px 0;
+    margin: 0;
+    border-bottom: 1px solid rgba(120,120,120,.35);
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.7;
 }
 
-.optreden-tekst {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    font: 12px/1.7 Arial, sans-serif;
+.groepnaam {
+    font-weight: bold;
+    font-size: 13px;
 }
 
-.optreden-tekst strong { font-size: 13px; }
+.optreden-info {
+    color: inherit;
+}
 
 .verwijder {
+    margin-left: auto;
+    flex-shrink: 0;
     border: none;
     background: transparent;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 14px;
+    padding: 2px 4px;
+    opacity: .65;
+}
+
+.verwijder:hover {
+    opacity: 1;
 }
 
 .leeg {
-    font: 12px Arial, sans-serif;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
     color: #888;
     padding: 10px 0;
 }
+
 </style>
 </head>
 
 <body>
+
 <div class="muziek-box">
 
 <h2>🎵 Muziek – Optredens</h2>
 
 <div class="invoer">
-    <input id="groep" placeholder="Naam groep..." autocomplete="off">
-    <input id="datum" type="date" aria-label="Datum optreden">
-    <input id="zaal" placeholder="Concertzaal..." autocomplete="off">
-    <input id="prijs" type="number" min="0" step="0.01" placeholder="Prijs (€)">
-    <button id="plus-knop" onclick="toevoegen()">+</button>
+
+    <input
+        id="groep"
+        type="text"
+        placeholder="Naam groep..."
+        autocomplete="off">
+
+    <input
+        id="datum"
+        type="date"
+        aria-label="Datum optreden">
+
+    <input
+        id="uur"
+        type="time"
+        aria-label="Aanvangsuur">
+
+    <input
+        id="zaal"
+        type="text"
+        placeholder="Concertzaal..."
+        autocomplete="off">
+
+    <input
+        id="prijs"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="Prijs (€)">
+
+    <button id="plus-knop" type="button" onclick="toevoegen()">+</button>
+
 </div>
 
-<div id="status">Verbinden met Google Sheets...</div>
 <ul id="lijst"></ul>
 
 </div>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbxEg71TjwaB78_WwaHzcxMpc_4PLC5Z6rGa16xSrnSXEEkUDtTLbA9Z8PcaI9ixq9D9Pw/exec";
+
+const API =
+"https://script.google.com/macros/s/AKfycbxEg71TjwaB78_WwaHzcxMpc_4PLC5Z6rGa16xSrnSXEEkUDtTLbA9Z8PcaI9ixq9D9Pw/exec";
 
 let optredens = [];
 let bezig = false;
 
-function status(tekst) {
-    document.getElementById("status").textContent = tekst;
+// Datum formatteren
+function datumTonen(value) {
+
+    if (!value) return "";
+
+    // Nieuw formaat: dd-MM-yyyy HH:mm
+    const match = String(value).match(
+        /^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?$/
+    );
+
+    if (match) {
+        return match[1] + "-" + match[2] + "-" + match[3] +
+            (match[4] ? " " + match[4] : "");
+    }
+
+    // Oud formaat: yyyy-MM-dd of ISO
+    const iso = String(value).match(
+        /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/
+    );
+
+    if (iso) {
+        return iso[3] + "-" + iso[2] + "-" + iso[1] +
+            (iso[4] ? " " + iso[4] : "");
+    }
+
+    return String(value);
 }
 
+// Prijs formatteren
+function prijsTonen(value) {
+
+    if (value === "" || value === null || value === undefined) {
+        return "";
+    }
+
+    return Number(value).toLocaleString("nl-BE", {
+        style: "currency",
+        currency: "EUR"
+    });
+}
+
+// Gegevens ophalen
 function laden() {
+
     const callback = "hs4sMuziekCallback";
     const script = document.createElement("script");
 
     window[callback] = function(data) {
+
         optredens = Array.isArray(data) ? data : [];
+
         tonen();
-        status("✓ Verbonden met Google Sheets");
+
         script.remove();
         delete window[callback];
     };
 
-    script.src = API + "?callback=" + callback + "&_=" + Date.now();
+    script.src = API +
+        "?callback=" + callback +
+        "&_=" + Date.now();
 
     script.onerror = function() {
-        status("Fout bij ophalen van gegevens.");
         script.remove();
         delete window[callback];
     };
@@ -147,7 +249,9 @@ function laden() {
     document.body.appendChild(script);
 }
 
+// Gegevens opslaan
 async function versturen(parameters) {
+
     await fetch(API, {
         method: "POST",
         mode: "no-cors",
@@ -155,16 +259,21 @@ async function versturen(parameters) {
     });
 
     await new Promise(resolve => setTimeout(resolve, 1200));
+
     laden();
 }
 
+// Nieuw optreden toevoegen
 async function toevoegen() {
+
     if (bezig) return;
 
     const groep = document.getElementById("groep");
     const datum = document.getElementById("datum");
+    const uur = document.getElementById("uur");
     const zaal = document.getElementById("zaal");
     const prijs = document.getElementById("prijs");
+    const knop = document.getElementById("plus-knop");
 
     if (!groep.value.trim()) {
         groep.focus();
@@ -176,116 +285,192 @@ async function toevoegen() {
         return;
     }
 
+    // Datum en uur samen bewaren als tekst
+    let datumUur = "";
+
+    if (datum.value) {
+
+        const delen = datum.value.split("-");
+
+        datumUur =
+            delen[2] + "-" +
+            delen[1] + "-" +
+            delen[0];
+
+        if (uur.value) {
+            datumUur += " " + uur.value;
+        }
+    }
+
     bezig = true;
-    document.getElementById("plus-knop").disabled = true;
-    status("Optreden wordt opgeslagen...");
+    knop.disabled = true;
 
     try {
+
         await versturen({
             action: "add",
             groep: groep.value.trim(),
-            datum: datum.value,
+            datum: datumUur,
             zaal: zaal.value.trim(),
             prijs: prijs.value
         });
 
         groep.value = "";
         datum.value = "";
+        uur.value = "";
         zaal.value = "";
         prijs.value = "";
+
         groep.focus();
 
     } catch (error) {
-        status("Opslaan mislukt.");
+        console.error(error);
     } finally {
         bezig = false;
-        document.getElementById("plus-knop").disabled = false;
+        knop.disabled = false;
     }
 }
 
+// Optreden verwijderen
 async function wissen(id) {
+
     if (bezig) return;
+
     if (!confirm("Wil je dit optreden verwijderen?")) return;
 
     bezig = true;
-    status("Verwijderen...");
 
     try {
-        await versturen({action: "delete", id: id});
-    } catch (error) {
-        status("Verwijderen mislukt.");
+
+        await versturen({
+            action: "delete",
+            id: id
+        });
+
     } finally {
         bezig = false;
     }
 }
 
+// Overzicht weergeven
 function tonen() {
+
     const lijst = document.getElementById("lijst");
+
     lijst.innerHTML = "";
 
-    const gesorteerd = [...optredens].sort((a,b) =>
-        (a.datum || "9999").localeCompare(b.datum || "9999")
-    );
+    const gesorteerd = [...optredens].sort((a, b) => {
+
+        const da = a.datum || "9999";
+        const db = b.datum || "9999";
+
+        return da.localeCompare(db);
+    });
 
     if (gesorteerd.length === 0) {
+
         const leeg = document.createElement("div");
+
         leeg.className = "leeg";
         leeg.textContent = "Nog geen optredens toegevoegd.";
+
         lijst.appendChild(leeg);
+
         return;
     }
 
     gesorteerd.forEach(item => {
+
         const li = document.createElement("li");
-        const tekst = document.createElement("div");
-        tekst.className = "optreden-tekst";
 
-        const naam = document.createElement("strong");
-        naam.textContent = item.groep;
-        tekst.appendChild(naam);
-        tekst.appendChild(document.createElement("br"));
+        li.className = "optreden";
 
+        // Groepsnaam
+        const groep = document.createElement("span");
+
+        groep.className = "groepnaam";
+        groep.textContent = item.groep;
+
+        li.appendChild(groep);
+
+        // Datum en uur
         if (item.datum) {
-            const d = item.datum.split("-");
-            tekst.appendChild(document.createTextNode(
-                "📅 " + d[2] + "/" + d[1] + "/" + d[0]
-            ));
-            tekst.appendChild(document.createElement("br"));
+
+            const datum = document.createElement("span");
+
+            datum.className = "optreden-info";
+            datum.textContent =
+                "Datum: " + datumTonen(item.datum);
+
+            li.appendChild(datum);
         }
 
+        // Concertzaal
         if (item.zaal) {
-            tekst.appendChild(document.createTextNode("📍 " + item.zaal));
-            tekst.appendChild(document.createElement("br"));
+
+            const zaal = document.createElement("span");
+
+            zaal.className = "optreden-info";
+            zaal.textContent = "Concertzaal: 📍 " + item.zaal;
+
+            li.appendChild(zaal);
         }
 
-        if (item.prijs !== "") {
-            tekst.appendChild(document.createTextNode(
-                "💶 " + Number(item.prijs).toLocaleString("nl-BE", {
-                    style: "currency", currency: "EUR"
-                })
-            ));
+        // Prijs
+        if (item.prijs !== "" &&
+            item.prijs !== null &&
+            item.prijs !== undefined) {
+
+            const prijs = document.createElement("span");
+
+            prijs.className = "optreden-info";
+            prijs.textContent =
+                "Prijs: 💶 " + prijsTonen(item.prijs);
+
+            li.appendChild(prijs);
         }
 
+        // Verwijderknop
         const verwijder = document.createElement("button");
-        verwijder.className = "verwijder";
-        verwijder.textContent = "🗑";
-        verwijder.onclick = () => wissen(item.id);
 
-        li.appendChild(tekst);
+        verwijder.className = "verwijder";
+        verwijder.type = "button";
+        verwijder.textContent = "🗑";
+        verwijder.setAttribute("aria-label", "Verwijder optreden");
+
+        verwijder.onclick = function() {
+            wissen(item.id);
+        };
+
         li.appendChild(verwijder);
+
         lijst.appendChild(li);
     });
 }
 
-["groep", "datum", "zaal", "prijs"].forEach(id => {
-    document.getElementById(id).addEventListener("keydown", event => {
-        if (event.key === "Enter") toevoegen();
-    });
+// Enter = toevoegen
+["groep", "datum", "uur", "zaal", "prijs"].forEach(id => {
+
+    document.getElementById(id).addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+                toevoegen();
+            }
+
+        }
+    );
+
 });
 
+// Start
 laden();
+
+// Om de 30 seconden gegevens vernieuwen
 setInterval(laden, 30000);
+
 </script>
+
 </body>
 </html>
-
