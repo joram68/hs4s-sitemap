@@ -29,7 +29,6 @@ body {
 h2 {
     margin: 0 0 22px;
     font-size: 18px;
-    font-weight: bold;
 }
 
 .invoer {
@@ -43,7 +42,7 @@ input {
     padding: 8px;
     border: 1px solid #aaa;
     border-radius: 4px;
-    background: #fff;
+    background: white;
     color: #333;
     font-family: Arial, sans-serif;
     font-size: 12px;
@@ -71,7 +70,6 @@ input:focus {
 
 #plus-knop:disabled {
     opacity: .5;
-    cursor: wait;
 }
 
 #lijst {
@@ -82,34 +80,52 @@ input:focus {
 .optreden {
     list-style: none;
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px 12px;
-    padding: 10px 0;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
     margin: 0;
     border-bottom: 1px solid rgba(120,120,120,.35);
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
     font-family: Arial, sans-serif;
     font-size: 12px;
-    line-height: 1.7;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .groepnaam {
+    font-family: Georgia, serif;
+    font-size: 15px;
     font-weight: bold;
-    font-size: 13px;
+    margin-bottom: 3px;
 }
 
-.optreden-info {
-    color: inherit;
+.regel strong {
+    font-weight: bold;
+}
+
+.foto {
+    width: 105px;
+    height: 105px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.foto-ontbreekt {
+    display: none;
 }
 
 .verwijder {
-    margin-left: auto;
     flex-shrink: 0;
     border: none;
     background: transparent;
     cursor: pointer;
     font-size: 14px;
-    padding: 2px 4px;
+    padding: 2px;
     opacity: .65;
 }
 
@@ -124,6 +140,16 @@ input:focus {
     padding: 10px 0;
 }
 
+@media (max-width: 380px) {
+    .muziek-box {
+        padding: 10px 12px;
+    }
+
+    .foto {
+        width: 78px;
+        height: 78px;
+    }
+}
 </style>
 </head>
 
@@ -135,36 +161,36 @@ input:focus {
 
 <div class="invoer">
 
-    <input
-        id="groep"
+    <input id="groep"
         type="text"
         placeholder="Naam groep..."
         autocomplete="off">
 
-    <input
-        id="datum"
+    <input id="datum"
         type="date"
         aria-label="Datum optreden">
 
-    <input
-        id="uur"
+    <input id="uur"
         type="time"
         aria-label="Aanvangsuur">
 
-    <input
-        id="zaal"
+    <input id="zaal"
         type="text"
-        placeholder="Concertzaal..."
-        autocomplete="off">
+        placeholder="Concertzaal...">
 
-    <input
-        id="prijs"
+    <input id="prijs"
         type="number"
         min="0"
         step="0.01"
         placeholder="Prijs (€)">
 
-    <button id="plus-knop" type="button" onclick="toevoegen()">+</button>
+    <input id="foto"
+        type="url"
+        placeholder="Link naar foto van de groep (https://...)">
+
+    <button id="plus-knop"
+        type="button"
+        onclick="toevoegen()">+</button>
 
 </div>
 
@@ -179,41 +205,53 @@ const API =
 
 let optredens = [];
 let bezig = false;
+let laadBezig = false;
 
-// Datum formatteren
+// Datum netjes weergeven
 function datumTonen(value) {
 
     if (!value) return "";
 
-    // Nieuw formaat: dd-MM-yyyy HH:mm
-    const match = String(value).match(
+    let d, m, j, uur = "";
+
+    let match = String(value).match(
         /^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?$/
     );
 
     if (match) {
-        return match[1] + "-" + match[2] + "-" + match[3] +
-            (match[4] ? " " + match[4] : "");
+        d = Number(match[1]);
+        m = Number(match[2]);
+        j = Number(match[3]);
+        uur = match[4] || "";
+    } else {
+
+        match = String(value).match(
+            /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/
+        );
+
+        if (!match) return String(value);
+
+        j = Number(match[1]);
+        m = Number(match[2]);
+        d = Number(match[3]);
+        uur = match[4] || "";
     }
 
-    // Oud formaat: yyyy-MM-dd of ISO
-    const iso = String(value).match(
-        /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/
-    );
+    const maanden = [
+        "januari", "februari", "maart",
+        "april", "mei", "juni",
+        "juli", "augustus", "september",
+        "oktober", "november", "december"
+    ];
 
-    if (iso) {
-        return iso[3] + "-" + iso[2] + "-" + iso[1] +
-            (iso[4] ? " " + iso[4] : "");
-    }
-
-    return String(value);
+    return d + " " + maanden[m - 1] + " " + j;
 }
 
 // Prijs formatteren
 function prijsTonen(value) {
 
-    if (value === "" || value === null || value === undefined) {
-        return "";
-    }
+    if (value === "" || value === null ||
+        value === undefined) return "";
 
     return Number(value).toLocaleString("nl-BE", {
         style: "currency",
@@ -224,29 +262,38 @@ function prijsTonen(value) {
 // Gegevens ophalen
 function laden() {
 
+    if (laadBezig) return;
+
+    laadBezig = true;
+
     const callback = "hs4sMuziekCallback";
     const script = document.createElement("script");
 
-    window[callback] = function(data) {
+    let afgehandeld = false;
 
-        optredens = Array.isArray(data) ? data : [];
-
-        tonen();
-
+    function afronden() {
+        if (afgehandeld) return;
+        afgehandeld = true;
+        laadBezig = false;
         script.remove();
         delete window[callback];
+    }
+
+    window[callback] = function(data) {
+        optredens = Array.isArray(data) ? data : [];
+        tonen();
+        afronden();
     };
 
     script.src = API +
         "?callback=" + callback +
         "&_=" + Date.now();
 
-    script.onerror = function() {
-        script.remove();
-        delete window[callback];
-    };
+    script.onerror = afronden;
 
     document.body.appendChild(script);
+
+    setTimeout(afronden, 15000);
 }
 
 // Gegevens opslaan
@@ -263,7 +310,7 @@ async function versturen(parameters) {
     laden();
 }
 
-// Nieuw optreden toevoegen
+// Nieuw optreden
 async function toevoegen() {
 
     if (bezig) return;
@@ -273,6 +320,7 @@ async function toevoegen() {
     const uur = document.getElementById("uur");
     const zaal = document.getElementById("zaal");
     const prijs = document.getElementById("prijs");
+    const foto = document.getElementById("foto");
     const knop = document.getElementById("plus-knop");
 
     if (!groep.value.trim()) {
@@ -285,7 +333,20 @@ async function toevoegen() {
         return;
     }
 
-    // Datum en uur samen bewaren als tekst
+    if (foto.value) {
+        try {
+            const url = new URL(foto.value);
+            if (url.protocol !== "https:" &&
+                url.protocol !== "http:") {
+                foto.focus();
+                return;
+            }
+        } catch {
+            foto.focus();
+            return;
+        }
+    }
+
     let datumUur = "";
 
     if (datum.value) {
@@ -312,7 +373,8 @@ async function toevoegen() {
             groep: groep.value.trim(),
             datum: datumUur,
             zaal: zaal.value.trim(),
-            prijs: prijs.value
+            prijs: prijs.value,
+            foto: foto.value.trim()
         });
 
         groep.value = "";
@@ -320,6 +382,7 @@ async function toevoegen() {
         uur.value = "";
         zaal.value = "";
         prijs.value = "";
+        foto.value = "";
 
         groep.focus();
 
@@ -331,7 +394,7 @@ async function toevoegen() {
     }
 }
 
-// Optreden verwijderen
+// Verwijderen
 async function wissen(id) {
 
     if (bezig) return;
@@ -341,22 +404,19 @@ async function wissen(id) {
     bezig = true;
 
     try {
-
         await versturen({
             action: "delete",
             id: id
         });
-
     } finally {
         bezig = false;
     }
 }
 
-// Overzicht weergeven
+// Overzicht tonen
 function tonen() {
 
     const lijst = document.getElementById("lijst");
-
     lijst.innerHTML = "";
 
     const gesorteerd = [...optredens].sort((a, b) => {
@@ -370,67 +430,92 @@ function tonen() {
     if (gesorteerd.length === 0) {
 
         const leeg = document.createElement("div");
-
         leeg.className = "leeg";
         leeg.textContent = "Nog geen optredens toegevoegd.";
 
         lijst.appendChild(leeg);
-
         return;
     }
 
     gesorteerd.forEach(item => {
 
         const li = document.createElement("li");
-
         li.className = "optreden";
 
-        // Groepsnaam
-        const groep = document.createElement("span");
+        const info = document.createElement("div");
+        info.className = "info";
 
-        groep.className = "groepnaam";
-        groep.textContent = item.groep;
+        const naam = document.createElement("div");
+        naam.className = "groepnaam";
+        naam.textContent = item.groep;
 
-        li.appendChild(groep);
+        info.appendChild(naam);
 
-        // Datum en uur
-        if (item.datum) {
+        function regel(icoon, label, waarde) {
 
-            const datum = document.createElement("span");
+            if (!waarde) return;
 
-            datum.className = "optreden-info";
-            datum.textContent =
-                "Datum: " + datumTonen(item.datum);
+            const div = document.createElement("div");
+            div.className = "regel";
 
-            li.appendChild(datum);
+            const strong = document.createElement("strong");
+            strong.textContent = icoon + " " + label + ": ";
+
+            div.appendChild(strong);
+            div.appendChild(document.createTextNode(waarde));
+
+            info.appendChild(div);
         }
 
-        // Concertzaal
-        if (item.zaal) {
+        regel("📅", "Datum", datumTonen(item.datum));
 
-            const zaal = document.createElement("span");
+        // Uur apart weergeven
+        let tijd = "";
 
-            zaal.className = "optreden-info";
-            zaal.textContent = "Concertzaal: 📍 " + item.zaal;
+        const tijdMatch = String(item.datum || "").match(
+            /(?:\s|T)(\d{2}:\d{2})/
+        );
 
-            li.appendChild(zaal);
+        if (tijdMatch) {
+            tijd = tijdMatch[1];
         }
 
-        // Prijs
-        if (item.prijs !== "" &&
-            item.prijs !== null &&
-            item.prijs !== undefined) {
+        regel("⏰", "Uur", tijd);
 
-            const prijs = document.createElement("span");
+        regel("📍", "Concertzaal", item.zaal);
+        regel("💶", "Prijs", prijsTonen(item.prijs));
 
-            prijs.className = "optreden-info";
-            prijs.textContent =
-                "Prijs: 💶 " + prijsTonen(item.prijs);
+        li.appendChild(info);
 
-            li.appendChild(prijs);
+        // Groepsfoto
+        if (item.foto) {
+
+            try {
+
+                const url = new URL(item.foto);
+
+                if (url.protocol === "https:" ||
+                    url.protocol === "http:") {
+
+                    const img = document.createElement("img");
+
+                    img.className = "foto";
+                    img.src = item.foto;
+                    img.alt = "Foto " + item.groep;
+                    img.loading = "lazy";
+
+                    img.onerror = function() {
+                        img.classList.add("foto-ontbreekt");
+                    };
+
+                    li.appendChild(img);
+                }
+
+            } catch (error) {
+                // Ongeldige fotolink overslaan
+            }
         }
 
-        // Verwijderknop
         const verwijder = document.createElement("button");
 
         verwijder.className = "verwijder";
@@ -443,22 +528,18 @@ function tonen() {
         };
 
         li.appendChild(verwijder);
-
         lijst.appendChild(li);
     });
 }
 
 // Enter = toevoegen
-["groep", "datum", "uur", "zaal", "prijs"].forEach(id => {
+["groep", "datum", "uur", "zaal", "prijs", "foto"]
+.forEach(id => {
 
     document.getElementById(id).addEventListener(
         "keydown",
         function(event) {
-
-            if (event.key === "Enter") {
-                toevoegen();
-            }
-
+            if (event.key === "Enter") toevoegen();
         }
     );
 
@@ -467,7 +548,7 @@ function tonen() {
 // Start
 laden();
 
-// Om de 30 seconden gegevens vernieuwen
+// Automatisch vernieuwen
 setInterval(laden, 30000);
 
 </script>
