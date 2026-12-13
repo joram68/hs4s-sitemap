@@ -80,13 +80,13 @@ input {
     color: #222222;
     border: 1px solid #d5d5d5;
     border-radius: 8px;
-    padding: 22px;
-    padding-right: 35px;
+    padding: 22px 35px 22px 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 45px;
+    gap: 35px;
     min-height: 180px;
+    transition: opacity .2s ease;
 }
 
 .concert-info {
@@ -117,6 +117,8 @@ input {
     object-fit: cover;
     border-radius: 8px;
     background: #ddd;
+    position: relative;
+    z-index: 1;
 }
 
 /* VUILBAKJE */
@@ -124,25 +126,27 @@ input {
     position: absolute;
     right: 9px;
     top: 9px;
-    bottom: auto;
-    z-index: 3;
+    z-index: 5;
     background: #eeeeee;
-    border: 0px solid #ccc;
+    color: #555;
+    border: none;
     border-radius: 50%;
-    padding: 3px;
-    width: 29px;
-    height: 29px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    padding: 7px;
     cursor: pointer;
-    font-size: 14px;
-    opacity: .75;
+    font-size: 16px;
+    line-height: 1;
+    pointer-events: auto;
+    touch-action: manipulation;
 }
 
 .verwijder:hover {
-    opacity: 1;
-    background: #fff;
+    background: #ddd;
+    color: #111;
+}
+
+.verwijder:disabled {
+    opacity: .4;
+    cursor: wait;
 }
 
 .leeg {
@@ -159,9 +163,8 @@ input {
     }
 
     .concert {
-        padding: 15px;
-        padding-right: 25px;
-        gap: 12px;
+        padding: 15px 28px 15px 15px;
+        gap: 15px;
         min-height: 0;
         border-radius: 8px;
     }
@@ -186,16 +189,12 @@ input {
     .verwijder {
         right: 5px;
         top: 5px;
-        width: 25px;
-        height: 25px;
-        font-size: 12px;
     }
 }
 
 @media (max-width: 350px) {
     .concert {
-        padding: 11px;
-        padding-right: 23px;
+        padding: 11px 25px 11px 11px;
         gap: 8px;
     }
 
@@ -215,41 +214,41 @@ input {
 
 <div class="muziek-box">
 
-<div class="invoer">
+    <div class="invoer">
 
-    <input id="groep"
-        type="text"
-        placeholder="Naam groep...">
+        <input id="groep"
+            type="text"
+            placeholder="Naam groep...">
 
-    <input id="datum"
-        type="date"
-        aria-label="Datum optreden">
+        <input id="datum"
+            type="date"
+            aria-label="Datum optreden">
 
-    <input id="uur"
-        type="time"
-        aria-label="Aanvangsuur">
+        <input id="uur"
+            type="time"
+            aria-label="Aanvangsuur">
 
-    <input id="zaal"
-        type="text"
-        placeholder="Concertzaal...">
+        <input id="zaal"
+            type="text"
+            placeholder="Concertzaal...">
 
-    <input id="prijs"
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder="Prijs (€)">
+        <input id="prijs"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Prijs (€)">
 
-    <input id="foto"
-        type="url"
-        placeholder="Link naar foto van de groep...">
+        <input id="foto"
+            type="url"
+            placeholder="Link naar foto van de groep...">
 
-    <button id="plus-knop"
-        type="button"
-        onclick="toevoegen()">+</button>
+        <button id="plus-knop"
+            type="button"
+            onclick="toevoegen()">+</button>
 
-</div>
+    </div>
 
-<ul id="lijst"></ul>
+    <ul id="lijst"></ul>
 
 </div>
 
@@ -260,6 +259,7 @@ const API =
 let optredens = [];
 let bezig = false;
 let laadBezig = false;
+
 
 // DATUM ZONDER UUR OF TIJDZONE
 
@@ -307,6 +307,7 @@ function datumTonen(value) {
     return tekst.split(" ")[0];
 }
 
+
 // UUR APART OPHALEN
 
 function uurTonen(value) {
@@ -317,6 +318,7 @@ function uurTonen(value) {
 
     return match ? match[1] : "";
 }
+
 
 // PRIJS
 
@@ -330,6 +332,7 @@ function prijsTonen(value) {
         currency: "EUR"
     });
 }
+
 
 // GEGEVENS OPHALEN
 
@@ -370,6 +373,7 @@ function laden() {
     setTimeout(afronden, 15000);
 }
 
+
 // OPSLAAN
 
 async function versturen(parameters) {
@@ -384,6 +388,7 @@ async function versturen(parameters) {
 
     laden();
 }
+
 
 // TOEVOEGEN
 
@@ -468,25 +473,45 @@ async function toevoegen() {
     }
 }
 
-// VERWIJDEREN
 
-async function wissen(id) {
+// VERWIJDEREN ZONDER BEVESTIGINGSVENSTER
+
+async function wissen(id, knop) {
 
     if (bezig) return;
 
-    if (!confirm("Wil je dit optreden verwijderen?")) return;
-
     bezig = true;
 
+    const kaart = knop.closest(".concert");
+
+    knop.disabled = true;
+
+    if (kaart) {
+        kaart.style.opacity = "0.4";
+    }
+
     try {
+
         await versturen({
             action: "delete",
-            id: id
+            id: String(id)
         });
+
+    } catch (error) {
+
+        if (kaart) {
+            kaart.style.opacity = "1";
+        }
+
+        knop.disabled = false;
+
+        console.error("Verwijderen mislukt:", error);
+
     } finally {
         bezig = false;
     }
 }
+
 
 // CONCERTKAARTEN TONEN
 
@@ -513,6 +538,7 @@ function tonen() {
 
         const kaart = document.createElement("li");
         kaart.className = "concert";
+        kaart.dataset.id = String(item.id);
 
         const info = document.createElement("div");
         info.className = "concert-info";
@@ -567,20 +593,26 @@ function tonen() {
             } catch(error) {}
         }
 
+        // VUILBAKJE
+
         const verwijder = document.createElement("button");
+
         verwijder.className = "verwijder";
         verwijder.type = "button";
         verwijder.textContent = "🗑";
         verwijder.setAttribute("aria-label", "Verwijder concert");
 
-        verwijder.onclick = function() {
-            wissen(item.id);
-        };
+        verwijder.addEventListener("click", function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            wissen(item.id, verwijder);
+        });
 
         kaart.appendChild(verwijder);
         lijst.appendChild(kaart);
     });
 }
+
 
 // ENTER = TOEVOEGEN
 
@@ -590,11 +622,15 @@ function tonen() {
     document.getElementById(id).addEventListener(
         "keydown",
         function(event) {
-            if (event.key === "Enter") toevoegen();
+            if (event.key === "Enter") {
+                event.preventDefault();
+                toevoegen();
+            }
         }
     );
 
 });
+
 
 // START
 
