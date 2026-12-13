@@ -1,1 +1,291 @@
 
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HS4S - Muziek</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-family: Georgia, serif;
+}
+
+.muziek-box {
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 20px;
+}
+
+h2 {
+    margin: 0 0 25px;
+    font-size: 18px;
+}
+
+.invoer {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: white;
+    color: #333;
+    font: 12px Arial, sans-serif;
+}
+
+#plus-knop {
+    align-self: flex-start;
+    background: #939393;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 16px;
+    cursor: pointer;
+}
+
+#plus-knop:hover { background: #636363; }
+
+#status {
+    font: 11px Arial, sans-serif;
+    margin-top: 9px;
+    color: #777;
+}
+
+ul { padding: 0; margin-top: 15px; }
+
+li {
+    list-style: none;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(120,120,120,.35);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.optreden-tekst {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font: 12px/1.7 Arial, sans-serif;
+}
+
+.optreden-tekst strong { font-size: 13px; }
+
+.verwijder {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.leeg {
+    font: 12px Arial, sans-serif;
+    color: #888;
+    padding: 10px 0;
+}
+</style>
+</head>
+
+<body>
+<div class="muziek-box">
+
+<h2>🎵 Muziek – Optredens</h2>
+
+<div class="invoer">
+    <input id="groep" placeholder="Naam groep..." autocomplete="off">
+    <input id="datum" type="date" aria-label="Datum optreden">
+    <input id="zaal" placeholder="Concertzaal..." autocomplete="off">
+    <input id="prijs" type="number" min="0" step="0.01" placeholder="Prijs (€)">
+    <button id="plus-knop" onclick="toevoegen()">+</button>
+</div>
+
+<div id="status">Verbinden met Google Sheets...</div>
+<ul id="lijst"></ul>
+
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbxEg71TjwaB78_WwaHzcxMpc_4PLC5Z6rGa16xSrnSXEEkUDtTLbA9Z8PcaI9ixq9D9Pw/exec";
+
+let optredens = [];
+let bezig = false;
+
+function status(tekst) {
+    document.getElementById("status").textContent = tekst;
+}
+
+function laden() {
+    const callback = "hs4sMuziekCallback";
+    const script = document.createElement("script");
+
+    window[callback] = function(data) {
+        optredens = Array.isArray(data) ? data : [];
+        tonen();
+        status("✓ Verbonden met Google Sheets");
+        script.remove();
+        delete window[callback];
+    };
+
+    script.src = API + "?callback=" + callback + "&_=" + Date.now();
+
+    script.onerror = function() {
+        status("Fout bij ophalen van gegevens.");
+        script.remove();
+        delete window[callback];
+    };
+
+    document.body.appendChild(script);
+}
+
+async function versturen(parameters) {
+    await fetch(API, {
+        method: "POST",
+        mode: "no-cors",
+        body: new URLSearchParams(parameters)
+    });
+
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    laden();
+}
+
+async function toevoegen() {
+    if (bezig) return;
+
+    const groep = document.getElementById("groep");
+    const datum = document.getElementById("datum");
+    const zaal = document.getElementById("zaal");
+    const prijs = document.getElementById("prijs");
+
+    if (!groep.value.trim()) {
+        groep.focus();
+        return;
+    }
+
+    if (prijs.value !== "" && Number(prijs.value) < 0) {
+        prijs.focus();
+        return;
+    }
+
+    bezig = true;
+    document.getElementById("plus-knop").disabled = true;
+    status("Optreden wordt opgeslagen...");
+
+    try {
+        await versturen({
+            action: "add",
+            groep: groep.value.trim(),
+            datum: datum.value,
+            zaal: zaal.value.trim(),
+            prijs: prijs.value
+        });
+
+        groep.value = "";
+        datum.value = "";
+        zaal.value = "";
+        prijs.value = "";
+        groep.focus();
+
+    } catch (error) {
+        status("Opslaan mislukt.");
+    } finally {
+        bezig = false;
+        document.getElementById("plus-knop").disabled = false;
+    }
+}
+
+async function wissen(id) {
+    if (bezig) return;
+    if (!confirm("Wil je dit optreden verwijderen?")) return;
+
+    bezig = true;
+    status("Verwijderen...");
+
+    try {
+        await versturen({action: "delete", id: id});
+    } catch (error) {
+        status("Verwijderen mislukt.");
+    } finally {
+        bezig = false;
+    }
+}
+
+function tonen() {
+    const lijst = document.getElementById("lijst");
+    lijst.innerHTML = "";
+
+    const gesorteerd = [...optredens].sort((a,b) =>
+        (a.datum || "9999").localeCompare(b.datum || "9999")
+    );
+
+    if (gesorteerd.length === 0) {
+        const leeg = document.createElement("div");
+        leeg.className = "leeg";
+        leeg.textContent = "Nog geen optredens toegevoegd.";
+        lijst.appendChild(leeg);
+        return;
+    }
+
+    gesorteerd.forEach(item => {
+        const li = document.createElement("li");
+        const tekst = document.createElement("div");
+        tekst.className = "optreden-tekst";
+
+        const naam = document.createElement("strong");
+        naam.textContent = item.groep;
+        tekst.appendChild(naam);
+        tekst.appendChild(document.createElement("br"));
+
+        if (item.datum) {
+            const d = item.datum.split("-");
+            tekst.appendChild(document.createTextNode(
+                "📅 " + d[2] + "/" + d[1] + "/" + d[0]
+            ));
+            tekst.appendChild(document.createElement("br"));
+        }
+
+        if (item.zaal) {
+            tekst.appendChild(document.createTextNode("📍 " + item.zaal));
+            tekst.appendChild(document.createElement("br"));
+        }
+
+        if (item.prijs !== "") {
+            tekst.appendChild(document.createTextNode(
+                "💶 " + Number(item.prijs).toLocaleString("nl-BE", {
+                    style: "currency", currency: "EUR"
+                })
+            ));
+        }
+
+        const verwijder = document.createElement("button");
+        verwijder.className = "verwijder";
+        verwijder.textContent = "🗑";
+        verwijder.onclick = () => wissen(item.id);
+
+        li.appendChild(tekst);
+        li.appendChild(verwijder);
+        lijst.appendChild(li);
+    });
+}
+
+["groep", "datum", "zaal", "prijs"].forEach(id => {
+    document.getElementById(id).addEventListener("keydown", event => {
+        if (event.key === "Enter") toevoegen();
+    });
+});
+
+laden();
+setInterval(laden, 30000);
+</script>
+</body>
+</html>
+
