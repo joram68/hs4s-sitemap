@@ -26,7 +26,6 @@ body {
 }
 
 /* INVULVELDEN */
-
 .invoer {
     display: flex;
     flex-direction: column;
@@ -65,7 +64,6 @@ input {
 }
 
 /* CONCERTOVERZICHT */
-
 #lijst {
     display: flex;
     flex-direction: column;
@@ -143,9 +141,7 @@ input {
 }
 
 /* MOBIEL */
-
 @media (max-width: 600px) {
-
     .muziek-box {
         padding: 8px 10px;
     }
@@ -176,7 +172,6 @@ input {
 }
 
 @media (max-width: 350px) {
-
     .concert {
         padding: 11px;
         gap: 8px;
@@ -237,7 +232,6 @@ input {
 </div>
 
 <script>
-
 const API =
 "https://script.google.com/macros/s/AKfycbxEg71TjwaB78_WwaHzcxMpc_4PLC5Z6rGa16xSrnSXEEkUDtTLbA9Z8PcaI9ixq9D9Pw/exec";
 
@@ -258,10 +252,11 @@ function datumTonen(value) {
         "oktober", "november", "december"
     ];
 
-    const tekst = String(value);
+    const tekst = String(value).trim();
 
+    // Formaat dd-MM-yyyy
     let match = tekst.match(
-        /^(\d{2})-(\d{2})-(\d{4})/
+        /^(\d{1,2})-(\d{1,2})-(\d{4})/
     );
 
     if (match) {
@@ -270,6 +265,7 @@ function datumTonen(value) {
             match[3];
     }
 
+    // Formaat yyyy-MM-dd
     match = tekst.match(
         /^(\d{4})-(\d{2})-(\d{2})/
     );
@@ -280,7 +276,17 @@ function datumTonen(value) {
             match[1];
     }
 
-    return tekst;
+    // JavaScript-datum met uur en GMT-tijdzone
+    const datum = new Date(tekst);
+
+    if (!isNaN(datum.getTime())) {
+        return datum.getDate() + " " +
+            maanden[datum.getMonth()] + " " +
+            datum.getFullYear();
+    }
+
+    // Laatste terugval: verwijder alles na de datum
+    return tekst.split(" ")[0];
 }
 
 // UUR APART OPHALEN
@@ -322,6 +328,7 @@ function laden() {
 
     function afronden() {
         if (afgehandeld) return;
+
         afgehandeld = true;
         laadBezig = false;
         script.remove();
@@ -527,7 +534,6 @@ function tonen() {
                 if (["https:", "http:"].includes(url.protocol)) {
 
                     const img = document.createElement("img");
-
                     img.className = "concert-foto";
                     img.src = item.foto;
                     img.alt = "Foto " + item.groep;
@@ -544,7 +550,6 @@ function tonen() {
         }
 
         const verwijder = document.createElement("button");
-
         verwijder.className = "verwijder";
         verwijder.type = "button";
         verwijder.textContent = "🗑";
