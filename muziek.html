@@ -25,7 +25,6 @@ body {
     padding: 10px 15px;
 }
 
-/* INVULVELDEN */
 .invoer {
     display: flex;
     flex-direction: column;
@@ -63,7 +62,6 @@ input {
     opacity: .5;
 }
 
-/* CONCERTOVERZICHT */
 #lijst {
     display: flex;
     flex-direction: column;
@@ -117,11 +115,8 @@ input {
     object-fit: cover;
     border-radius: 8px;
     background: #ddd;
-    position: relative;
-    z-index: 1;
 }
 
-/* VUILBAKJE */
 .verwijder {
     position: absolute;
     right: 9px;
@@ -135,7 +130,6 @@ input {
     cursor: pointer;
     font-size: 16px;
     line-height: 1;
-    pointer-events: auto;
     touch-action: manipulation;
 }
 
@@ -156,7 +150,6 @@ input {
     padding: 10px 0;
 }
 
-/* MOBIEL */
 @media (max-width: 600px) {
     .muziek-box {
         padding: 8px 10px;
@@ -183,7 +176,6 @@ input {
     .concert-foto {
         width: 90px;
         height: 90px;
-        border-radius: 8px;
     }
 
     .verwijder {
@@ -215,37 +207,14 @@ input {
 <div class="muziek-box">
 
     <div class="invoer">
+        <input id="groep" type="text" placeholder="Naam groep...">
+        <input id="datum" type="date" aria-label="Datum optreden">
+        <input id="uur" type="time" aria-label="Aanvangsuur">
+        <input id="zaal" type="text" placeholder="Concertzaal...">
+        <input id="prijs" type="number" min="0" step="0.01" placeholder="Prijs (€)">
+        <input id="foto" type="url" placeholder="Link naar foto van de groep...">
 
-        <input id="groep"
-            type="text"
-            placeholder="Naam groep...">
-
-        <input id="datum"
-            type="date"
-            aria-label="Datum optreden">
-
-        <input id="uur"
-            type="time"
-            aria-label="Aanvangsuur">
-
-        <input id="zaal"
-            type="text"
-            placeholder="Concertzaal...">
-
-        <input id="prijs"
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="Prijs (€)">
-
-        <input id="foto"
-            type="url"
-            placeholder="Link naar foto van de groep...">
-
-        <button id="plus-knop"
-            type="button"
-            onclick="toevoegen()">+</button>
-
+        <button id="plus-knop" type="button">+</button>
     </div>
 
     <ul id="lijst"></ul>
@@ -253,18 +222,17 @@ input {
 </div>
 
 <script>
-const API =
-"https://script.google.com/macros/s/AKfycbxEg71TjwaB78_WwaHzcxMpc_4PLC5Z6rGa16xSrnSXEEkUDtTLbA9Z8PcaI9ixq9D9Pw/exec";
+const API = "https://script.google.com/macros/s/AKfycbxEg71TjwaB78_WwaHzcxMpc_4PLC5Z6rGa16xSrnSXEEkUDtTLbA9Z8PcaI9ixq9D9Pw/exec";
 
 let optredens = [];
 let bezig = false;
 let laadBezig = false;
+let nummer = 0;
 
 
-// DATUM ZONDER UUR OF TIJDZONE
+// DATUM WEERGEVEN ZONDER GMT
 
 function datumTonen(value) {
-
     if (!value) return "";
 
     const maanden = [
@@ -276,9 +244,7 @@ function datumTonen(value) {
 
     const tekst = String(value).trim();
 
-    let match = tekst.match(
-        /^(\d{1,2})-(\d{1,2})-(\d{4})/
-    );
+    let match = tekst.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
 
     if (match) {
         return Number(match[1]) + " " +
@@ -286,9 +252,7 @@ function datumTonen(value) {
             match[3];
     }
 
-    match = tekst.match(
-        /^(\d{4})-(\d{2})-(\d{2})/
-    );
+    match = tekst.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
     if (match) {
         return Number(match[3]) + " " +
@@ -308,14 +272,10 @@ function datumTonen(value) {
 }
 
 
-// UUR APART OPHALEN
+// UUR APART WEERGEVEN
 
 function uurTonen(value) {
-
-    const match = String(value || "").match(
-        /(?:\s|T)(\d{2}:\d{2})/
-    );
-
+    const match = String(value || "").match(/(?:\s|T)(\d{2}:\d{2})/);
     return match ? match[1] : "";
 }
 
@@ -323,9 +283,9 @@ function uurTonen(value) {
 // PRIJS
 
 function prijsTonen(value) {
-
-    if (value === "" || value === null ||
-        value === undefined) return "";
+    if (value === "" || value === null || value === undefined) {
+        return "";
+    }
 
     return Number(value).toLocaleString("nl-BE", {
         style: "currency",
@@ -334,26 +294,30 @@ function prijsTonen(value) {
 }
 
 
-// GEGEVENS OPHALEN
+// GEGEVENS OPHALEN VIA JSONP
 
 function laden() {
-
-    if (laadBezig) return;
+    if (laadBezig || bezig) return;
 
     laadBezig = true;
 
-    const callback = "hs4sMuziekCallback";
+    const callback = "hs4sMuziek_" + Date.now() + "_" + (++nummer);
     const script = document.createElement("script");
 
     let afgehandeld = false;
+
+    const timeout = setTimeout(() => {
+        afronden();
+    }, 15000);
 
     function afronden() {
         if (afgehandeld) return;
 
         afgehandeld = true;
-        laadBezig = false;
-        script.remove();
+        clearTimeout(timeout);
         delete window[callback];
+        script.remove();
+        laadBezig = false;
     }
 
     window[callback] = function(data) {
@@ -362,38 +326,21 @@ function laden() {
         afronden();
     };
 
+    script.onerror = function() {
+        afronden();
+    };
+
     script.src = API +
         "?callback=" + callback +
         "&_=" + Date.now();
 
-    script.onerror = afronden;
-
     document.body.appendChild(script);
-
-    setTimeout(afronden, 15000);
 }
 
 
-// OPSLAAN
-
-async function versturen(parameters) {
-
-    await fetch(API, {
-        method: "POST",
-        mode: "no-cors",
-        body: new URLSearchParams(parameters)
-    });
-
-    await new Promise(resolve => setTimeout(resolve, 1200));
-
-    laden();
-}
-
-
-// TOEVOEGEN
+// TOEVOEGEN VIA POST
 
 async function toevoegen() {
-
     if (bezig) return;
 
     const groep = document.getElementById("groep");
@@ -431,13 +378,9 @@ async function toevoegen() {
     let datumUur = "";
 
     if (datum.value) {
-
         const delen = datum.value.split("-");
 
-        datumUur =
-            delen[2] + "-" +
-            delen[1] + "-" +
-            delen[0];
+        datumUur = delen[2] + "-" + delen[1] + "-" + delen[0];
 
         if (uur.value) {
             datumUur += " " + uur.value;
@@ -448,15 +391,20 @@ async function toevoegen() {
     knop.disabled = true;
 
     try {
-
-        await versturen({
-            action: "add",
-            groep: groep.value.trim(),
-            datum: datumUur,
-            zaal: zaal.value.trim(),
-            prijs: prijs.value,
-            foto: foto.value.trim()
+        await fetch(API, {
+            method: "POST",
+            mode: "no-cors",
+            body: new URLSearchParams({
+                action: "add",
+                groep: groep.value.trim(),
+                datum: datumUur,
+                zaal: zaal.value.trim(),
+                prijs: prijs.value,
+                foto: foto.value.trim()
+            })
         });
+
+        await new Promise(resolve => setTimeout(resolve, 1500));
 
         groep.value = "";
         datum.value = "";
@@ -465,58 +413,79 @@ async function toevoegen() {
         prijs.value = "";
         foto.value = "";
 
-        groep.focus();
-
+    } catch (error) {
+        console.error("Toevoegen mislukt:", error);
     } finally {
         bezig = false;
         knop.disabled = false;
+        laden();
     }
 }
 
 
-// VERWIJDEREN ZONDER BEVESTIGINGSVENSTER
+// VERWIJDEREN VIA JSONP GET
 
-async function wissen(id, knop) {
-
+function wissen(id, knop) {
     if (bezig) return;
 
     bezig = true;
+    knop.disabled = true;
 
     const kaart = knop.closest(".concert");
-
-    knop.disabled = true;
 
     if (kaart) {
         kaart.style.opacity = "0.4";
     }
 
-    try {
+    const callback = "hs4sDelete_" + Date.now() + "_" + (++nummer);
+    const script = document.createElement("script");
 
-        await versturen({
-            action: "delete",
-            id: String(id)
-        });
+    let afgehandeld = false;
 
-    } catch (error) {
+    const timeout = setTimeout(() => {
+        afronden(false);
+    }, 15000);
 
-        if (kaart) {
-            kaart.style.opacity = "1";
-        }
+    function afronden(ok) {
+        if (afgehandeld) return;
 
-        knop.disabled = false;
+        afgehandeld = true;
+        clearTimeout(timeout);
+        delete window[callback];
+        script.remove();
 
-        console.error("Verwijderen mislukt:", error);
-
-    } finally {
         bezig = false;
+
+        if (ok) {
+            laden();
+        } else {
+            if (kaart) kaart.style.opacity = "1";
+            knop.disabled = false;
+            console.error("Verwijderen is niet bevestigd door de server.");
+        }
     }
+
+    window[callback] = function(result) {
+        afronden(result && result.ok === true);
+    };
+
+    script.onerror = function() {
+        afronden(false);
+    };
+
+    script.src = API +
+        "?action=delete" +
+        "&id=" + encodeURIComponent(String(id)) +
+        "&callback=" + callback +
+        "&_=" + Date.now();
+
+    document.body.appendChild(script);
 }
 
 
-// CONCERTKAARTEN TONEN
+// CONCERTEN TONEN
 
 function tonen() {
-
     const lijst = document.getElementById("lijst");
     lijst.innerHTML = "";
 
@@ -525,17 +494,14 @@ function tonen() {
     );
 
     if (gesorteerd.length === 0) {
-
         const leeg = document.createElement("div");
         leeg.className = "leeg";
         leeg.textContent = "Nog geen optredens toegevoegd.";
-
         lijst.appendChild(leeg);
         return;
     }
 
     gesorteerd.forEach(item => {
-
         const kaart = document.createElement("li");
         kaart.className = "concert";
         kaart.dataset.id = String(item.id);
@@ -550,14 +516,11 @@ function tonen() {
         info.appendChild(naam);
 
         function regel(icoon, label, waarde) {
-
             if (!waarde) return;
 
             const div = document.createElement("div");
             div.className = "concert-regel";
-
-            div.textContent =
-                icoon + " " + label + ": " + waarde;
+            div.textContent = icoon + " " + label + ": " + waarde;
 
             info.appendChild(div);
         }
@@ -570,14 +533,12 @@ function tonen() {
         kaart.appendChild(info);
 
         if (item.foto) {
-
             try {
-
                 const url = new URL(item.foto);
 
                 if (["https:", "http:"].includes(url.protocol)) {
-
                     const img = document.createElement("img");
+
                     img.className = "concert-foto";
                     img.src = item.foto;
                     img.alt = "Foto " + item.groep;
@@ -589,11 +550,8 @@ function tonen() {
 
                     kaart.appendChild(img);
                 }
-
-            } catch(error) {}
+            } catch (error) {}
         }
-
-        // VUILBAKJE
 
         const verwijder = document.createElement("button");
 
@@ -614,21 +572,23 @@ function tonen() {
 }
 
 
+// KNOP TOEVOEGEN
+
+document.getElementById("plus-knop").addEventListener(
+    "click",
+    toevoegen
+);
+
+
 // ENTER = TOEVOEGEN
 
-["groep", "datum", "uur", "zaal", "prijs", "foto"]
-.forEach(id => {
-
-    document.getElementById(id).addEventListener(
-        "keydown",
-        function(event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                toevoegen();
-            }
+["groep", "datum", "uur", "zaal", "prijs", "foto"].forEach(id => {
+    document.getElementById(id).addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            toevoegen();
         }
-    );
-
+    });
 });
 
 
