@@ -25,27 +25,60 @@ body {
     padding: 10px 15px;
 }
 
+/* KNOP CONCERT TOEVOEGEN */
+
+#formulier-openen {
+    width: 100%;
+    background: #939393;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+#formulier-openen:hover {
+    background: #636363;
+}
+
+/* INVOERFORMULIER */
+
 .invoer {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    margin-bottom: 20px;
+    gap: 5px;
+    margin-bottom: 14px;
+    padding: 10px;
+    background: #eeeeee;
+    border: 1px solid #d5d5d5;
+    border-radius: 8px;
+}
+
+.invoer[hidden] {
+    display: none !important;
 }
 
 input {
     width: 100%;
-    padding: 9px;
+    padding: 7px 9px;
     border: 1px solid #aaa;
     border-radius: 4px;
     background: #fff;
     color: #333;
     font-family: Arial, sans-serif;
     font-size: 12px;
+    min-height: 32px;
 }
 
 .form-knoppen {
     display: flex;
-    gap: 8px;
+    gap: 7px;
+    margin-top: 3px;
 }
 
 #plus-knop, #annuleer-knop {
@@ -53,9 +86,9 @@ input {
     color: white;
     border: none;
     border-radius: 4px;
-    padding: 7px 17px;
+    padding: 7px 15px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 #plus-knop:hover, #annuleer-knop:hover {
@@ -70,91 +103,62 @@ input {
     opacity: .5;
 }
 
+/* CONCERTLIJST */
+
 #lijst {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 9px;
     padding: 0;
     margin: 0;
 }
 
+/* CONCERTKAART */
+
 .concert {
-    position: relative;
     list-style: none;
     width: 100%;
     background: #eeeeee;
     color: #222222;
     border: 1px solid #d5d5d5;
     border-radius: 8px;
-    padding: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 35px;
-    min-height: 180px;
+    padding: 12px 15px;
     transition: opacity .2s ease;
 }
 
-.concert-info {
+/* BOVENSTE RIJ VAN DE KAART */
+
+.concert-kop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.concert-titel {
     flex: 1;
     min-width: 0;
 }
 
 .groepnaam {
     font-family: Georgia, serif;
-    font-size: 25px;
+    font-size: 20px;
     font-weight: bold;
-    margin-bottom: 13px;
-}
-
-.concert-regel {
-    font-family: Arial, sans-serif;
-    font-size: 15px;
-    font-weight: bold;
-    line-height: 1.65;
-    margin-bottom: 5px;
     overflow-wrap: anywhere;
 }
 
-.ticket-knop {
-    display: inline-block;
-    margin-top: 9px;
-    padding: 9px 15px;
-    background: #939393;
-    color: white;
-    text-decoration: none;
-    border-radius: 5px;
+.kop-datum {
     font-family: Arial, sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
+    color: #555;
+    margin-top: 4px;
 }
 
-.ticket-knop:hover {
-    background: #636363;
-    color: white;
-}
-
-.concert-zijde {
-    width: 155px;
-    flex-shrink: 0;
+.kop-acties {
     display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.concert-foto {
-    width: 155px;
-    height: 155px;
-    object-fit: cover;
-    border-radius: 8px;
-    background: #ddd;
-}
-
-.concert-acties {
-    display: flex;
-    justify-content: flex-end;
     align-items: center;
-    gap: 12px;
+    gap: 7px;
+    flex-shrink: 0;
 }
 
 .actie-knop {
@@ -163,7 +167,7 @@ input {
     color: #555;
     padding: 3px;
     cursor: pointer;
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1;
     touch-action: manipulation;
 }
@@ -177,6 +181,88 @@ input {
     cursor: wait;
 }
 
+/* UITKLAPPEN */
+
+.uitklap-knop {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 5px;
+    background: #d8d8d8;
+    color: #333;
+    font-size: 19px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.uitklap-knop:hover {
+    background: #c5c5c5;
+}
+
+/* DETAILS VAN CONCERT */
+
+.concert-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 13px;
+    margin-top: 11px;
+    border-top: 1px solid #d5d5d5;
+}
+
+.concert-details[hidden] {
+    display: none !important;
+}
+
+.concert-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.concert-regel {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.6;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.ticket-knop {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 8px 13px;
+    background: #939393;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.ticket-knop:hover {
+    background: #636363;
+    color: white;
+}
+
+.concert-zijde {
+    width: 115px;
+    flex-shrink: 0;
+}
+
+.concert-foto {
+    width: 115px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #ddd;
+}
+
 .leeg {
     font-family: Arial, sans-serif;
     font-size: 12px;
@@ -184,66 +270,85 @@ input {
     padding: 10px 0;
 }
 
+/* MOBIEL */
+
 @media (max-width: 600px) {
     .muziek-box {
         padding: 8px 10px;
     }
 
     .concert {
-        padding: 15px;
-        gap: 15px;
-        min-height: 0;
-        border-radius: 8px;
+        padding: 11px;
     }
 
     .groepnaam {
-        font-size: 19px;
-        margin-bottom: 10px;
+        font-size: 17px;
+    }
+
+    .kop-datum {
+        font-size: 11px;
+    }
+
+    .concert-details {
+        gap: 10px;
     }
 
     .concert-regel {
         font-size: 12px;
-        line-height: 1.55;
-        margin-bottom: 5px;
     }
 
     .concert-zijde {
-        width: 90px;
-        gap: 6px;
+        width: 85px;
     }
 
     .concert-foto {
-        width: 90px;
-        height: 90px;
+        width: 85px;
+        height: 85px;
     }
 
     .actie-knop {
-        font-size: 16px;
+        font-size: 15px;
+    }
+
+    .kop-acties {
+        gap: 4px;
+    }
+
+    .uitklap-knop {
+        width: 27px;
+        height: 27px;
     }
 
     .ticket-knop {
         font-size: 11px;
-        padding: 8px 10px;
+        padding: 7px 9px;
     }
 }
 
 @media (max-width: 350px) {
     .concert {
-        padding: 11px;
-        gap: 8px;
+        padding: 9px;
+    }
+
+    .groepnaam {
+        font-size: 15px;
     }
 
     .concert-zijde {
-        width: 72px;
+        width: 68px;
     }
 
     .concert-foto {
-        width: 72px;
-        height: 72px;
+        width: 68px;
+        height: 68px;
     }
 
     .concert-regel {
         font-size: 11px;
+    }
+
+    .actie-knop {
+        font-size: 14px;
     }
 }
 </style>
@@ -253,7 +358,15 @@ input {
 
 <div class="muziek-box">
 
-    <div class="invoer">
+    <!-- FORMULIER OPENEN -->
+
+    <button id="formulier-openen" type="button" aria-expanded="false">
+        ＋ Concert of Festival toevoegen
+    </button>
+
+    <!-- INVOERFORMULIER -->
+
+    <div class="invoer" id="invoer-formulier" hidden>
 
         <input id="groep" type="text" placeholder="Naam groep...">
 
@@ -270,7 +383,7 @@ input {
         <input id="ticket" type="url" placeholder="Link naar tickets kopen...">
 
         <div class="form-knoppen">
-            <button id="plus-knop" type="button" onclick="opslaan()">+</button>
+            <button id="plus-knop" type="button" onclick="opslaan()">Toevoegen</button>
             <button id="annuleer-knop" type="button" onclick="annuleren()" hidden>Annuleren</button>
         </div>
 
@@ -288,6 +401,30 @@ let bezig = false;
 let laadBezig = false;
 let nummer = 0;
 let bewerkId = null;
+
+// Bewaart welke concertkaarten open staan.
+const openConcerten = new Set();
+
+const formulier = document.getElementById("invoer-formulier");
+const formulierKnop = document.getElementById("formulier-openen");
+
+
+// FORMULIER OPENEN EN SLUITEN
+
+function formulierOpen(open) {
+    formulier.hidden = !open;
+    formulierKnop.setAttribute("aria-expanded", String(open));
+
+    if (open) {
+        formulierKnop.textContent = "− Concert of Festival sluiten";
+    } else {
+        formulierKnop.textContent = "＋ Concert of Festival toevoegen";
+    }
+}
+
+formulierKnop.addEventListener("click", function() {
+    formulierOpen(formulier.hidden);
+});
 
 
 // URL CONTROLEREN
@@ -445,8 +582,10 @@ function bewerken(item) {
     document.getElementById("foto").value = item.foto || "";
     document.getElementById("ticket").value = item.ticket || "";
 
-    document.getElementById("plus-knop").textContent = "Opslaan";
+    document.getElementById("plus-knop").textContent = "Wijzigingen opslaan";
     document.getElementById("annuleer-knop").hidden = false;
+
+    formulierOpen(true);
 
     document.getElementById("groep").focus();
 
@@ -457,7 +596,7 @@ function bewerken(item) {
 }
 
 
-// BEWERKEN ANNULEREN
+// BEWERKEN ANNULEREN / FORMULIER SLUITEN
 
 function annuleren() {
     bewerkId = null;
@@ -470,8 +609,10 @@ function annuleren() {
     document.getElementById("foto").value = "";
     document.getElementById("ticket").value = "";
 
-    document.getElementById("plus-knop").textContent = "+";
+    document.getElementById("plus-knop").textContent = "Toevoegen";
     document.getElementById("annuleer-knop").hidden = true;
+
+    formulierOpen(false);
 }
 
 
@@ -631,6 +772,7 @@ function wissen(id, knop) {
         bezig = false;
 
         if (ok) {
+            openConcerten.delete(String(id));
             laden();
         } else {
             if (kaart) kaart.style.opacity = "1";
@@ -676,54 +818,37 @@ function tonen() {
     }
 
     gesorteerd.forEach(item => {
+        const id = String(item.id);
         const kaart = document.createElement("li");
         kaart.className = "concert";
-        kaart.dataset.id = String(item.id);
+        kaart.dataset.id = id;
 
-        const info = document.createElement("div");
-        info.className = "concert-info";
+        const open = openConcerten.has(id);
+
+        // BOVENSTE RIJ
+
+        const kop = document.createElement("div");
+        kop.className = "concert-kop";
+
+        const titel = document.createElement("div");
+        titel.className = "concert-titel";
 
         const naam = document.createElement("div");
         naam.className = "groepnaam";
-        naam.textContent = item.groep;
+        naam.textContent = item.groep || "Naamloos optreden";
 
-        info.appendChild(naam);
+        const kopDatum = document.createElement("div");
+        kopDatum.className = "kop-datum";
+        kopDatum.textContent = "📅 " + (datumTonen(item.datum) || "Datum niet ingevuld");
 
-        function regel(icoon, label, waarde) {
-            if (!waarde) return;
+        titel.appendChild(naam);
+        titel.appendChild(kopDatum);
+        kop.appendChild(titel);
 
-            const div = document.createElement("div");
-            div.className = "concert-regel";
-            div.textContent = icoon + " " + label + ": " + waarde;
-
-            info.appendChild(div);
-        }
-
-        regel("📅", "Datum", datumTonen(item.datum));
-        regel("⏰", "Uur", uurTonen(item.datum));
-        regel("📍", "Concertzaal", item.zaal);
-        regel("💶", "Prijs", prijsTonen(item.prijs));
-
-        // TICKETKNOP
-
-        if (geldigeUrl(item.ticket) && item.ticket) {
-            const ticketKnop = document.createElement("a");
-            ticketKnop.className = "ticket-knop";
-            ticketKnop.href = item.ticket;
-            ticketKnop.target = "_blank";
-            ticketKnop.rel = "noopener noreferrer";
-            ticketKnop.textContent = "🎟 Tickets kopen";
-
-            info.appendChild(ticketKnop);
-        }
-
-        kaart.appendChild(info);
-
-        const zijde = document.createElement("div");
-        zijde.className = "concert-zijde";
+        // ACTIEKNOPPEN
 
         const acties = document.createElement("div");
-        acties.className = "concert-acties";
+        acties.className = "kop-acties";
 
         const bewerkKnop = document.createElement("button");
         bewerkKnop.className = "actie-knop";
@@ -751,9 +876,74 @@ function tonen() {
 
         acties.appendChild(bewerkKnop);
         acties.appendChild(verwijder);
-        zijde.appendChild(acties);
 
-        if (geldigeUrl(item.foto) && item.foto) {
+        // UITKLAPPEN
+
+        const uitklap = document.createElement("button");
+        uitklap.className = "uitklap-knop";
+        uitklap.type = "button";
+        uitklap.textContent = open ? "⌃" : "⌄";
+        uitklap.title = open ? "Details sluiten" : "Details openen";
+        uitklap.setAttribute("aria-expanded", String(open));
+
+        uitklap.addEventListener("click", function() {
+            if (openConcerten.has(id)) {
+                openConcerten.delete(id);
+            } else {
+                openConcerten.add(id);
+            }
+
+            tonen();
+        });
+
+        acties.appendChild(uitklap);
+        kop.appendChild(acties);
+        kaart.appendChild(kop);
+
+        // DETAILGEDEELTE
+
+        const details = document.createElement("div");
+        details.className = "concert-details";
+        details.hidden = !open;
+
+        const info = document.createElement("div");
+        info.className = "concert-info";
+
+        function regel(icoon, label, waarde) {
+            if (!waarde) return;
+
+            const div = document.createElement("div");
+            div.className = "concert-regel";
+            div.textContent = icoon + " " + label + ": " + waarde;
+
+            info.appendChild(div);
+        }
+
+        regel("⏰", "Aanvang", uurTonen(item.datum));
+        regel("📍", "Concertzaal", item.zaal);
+        regel("💶", "Prijs", prijsTonen(item.prijs));
+
+        // TICKETKNOP
+
+        if (item.ticket && geldigeUrl(item.ticket)) {
+            const ticketKnop = document.createElement("a");
+            ticketKnop.className = "ticket-knop";
+            ticketKnop.href = item.ticket;
+            ticketKnop.target = "_blank";
+            ticketKnop.rel = "noopener noreferrer";
+            ticketKnop.textContent = "🎟 Tickets kopen";
+
+            info.appendChild(ticketKnop);
+        }
+
+        details.appendChild(info);
+
+        // FOTO
+
+        if (item.foto && geldigeUrl(item.foto)) {
+            const zijde = document.createElement("div");
+            zijde.className = "concert-zijde";
+
             const img = document.createElement("img");
             img.className = "concert-foto";
             img.src = item.foto;
@@ -765,9 +955,10 @@ function tonen() {
             };
 
             zijde.appendChild(img);
+            details.appendChild(zijde);
         }
 
-        kaart.appendChild(zijde);
+        kaart.appendChild(details);
         lijst.appendChild(kaart);
     });
 }
