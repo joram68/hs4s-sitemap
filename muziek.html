@@ -116,6 +116,24 @@ input {
     overflow-wrap: anywhere;
 }
 
+.ticket-knop {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 9px 15px;
+    background: #939393;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.ticket-knop:hover {
+    background: #636363;
+    color: white;
+}
+
 .concert-zijde {
     width: 155px;
     flex-shrink: 0;
@@ -202,6 +220,11 @@ input {
     .actie-knop {
         font-size: 16px;
     }
+
+    .ticket-knop {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
 }
 
 @media (max-width: 350px) {
@@ -244,6 +267,8 @@ input {
 
         <input id="foto" type="url" placeholder="Link naar foto van de groep...">
 
+        <input id="ticket" type="url" placeholder="Link naar tickets kopen...">
+
         <div class="form-knoppen">
             <button id="plus-knop" type="button" onclick="opslaan()">+</button>
             <button id="annuleer-knop" type="button" onclick="annuleren()" hidden>Annuleren</button>
@@ -263,6 +288,20 @@ let bezig = false;
 let laadBezig = false;
 let nummer = 0;
 let bewerkId = null;
+
+
+// URL CONTROLEREN
+
+function geldigeUrl(value) {
+    if (!value) return true;
+
+    try {
+        const url = new URL(value);
+        return ["https:", "http:"].includes(url.protocol);
+    } catch {
+        return false;
+    }
+}
 
 
 // DATUM WEERGEVEN
@@ -404,6 +443,7 @@ function bewerken(item) {
     document.getElementById("zaal").value = item.zaal || "";
     document.getElementById("prijs").value = item.prijs ?? "";
     document.getElementById("foto").value = item.foto || "";
+    document.getElementById("ticket").value = item.ticket || "";
 
     document.getElementById("plus-knop").textContent = "Opslaan";
     document.getElementById("annuleer-knop").hidden = false;
@@ -428,6 +468,7 @@ function annuleren() {
     document.getElementById("zaal").value = "";
     document.getElementById("prijs").value = "";
     document.getElementById("foto").value = "";
+    document.getElementById("ticket").value = "";
 
     document.getElementById("plus-knop").textContent = "+";
     document.getElementById("annuleer-knop").hidden = true;
@@ -485,6 +526,7 @@ async function opslaan() {
     const zaal = document.getElementById("zaal");
     const prijs = document.getElementById("prijs");
     const foto = document.getElementById("foto");
+    const ticket = document.getElementById("ticket");
     const knop = document.getElementById("plus-knop");
 
     if (!groep.value.trim()) {
@@ -497,18 +539,16 @@ async function opslaan() {
         return;
     }
 
-    if (foto.value) {
-        try {
-            const url = new URL(foto.value);
+    if (!geldigeUrl(foto.value)) {
+        foto.focus();
+        alert("Vul een geldige foto-URL in.");
+        return;
+    }
 
-            if (!["https:", "http:"].includes(url.protocol)) {
-                foto.focus();
-                return;
-            }
-        } catch {
-            foto.focus();
-            return;
-        }
+    if (!geldigeUrl(ticket.value)) {
+        ticket.focus();
+        alert("Vul een geldige ticket-URL in.");
+        return;
     }
 
     let datumUur = "";
@@ -529,7 +569,8 @@ async function opslaan() {
         datum: datumUur,
         zaal: zaal.value.trim(),
         prijs: prijs.value,
-        foto: foto.value.trim()
+        foto: foto.value.trim(),
+        ticket: ticket.value.trim()
     };
 
     if (bewerkId) {
@@ -663,6 +704,19 @@ function tonen() {
         regel("📍", "Concertzaal", item.zaal);
         regel("💶", "Prijs", prijsTonen(item.prijs));
 
+        // TICKETKNOP
+
+        if (geldigeUrl(item.ticket) && item.ticket) {
+            const ticketKnop = document.createElement("a");
+            ticketKnop.className = "ticket-knop";
+            ticketKnop.href = item.ticket;
+            ticketKnop.target = "_blank";
+            ticketKnop.rel = "noopener noreferrer";
+            ticketKnop.textContent = "🎟 Tickets kopen";
+
+            info.appendChild(ticketKnop);
+        }
+
         kaart.appendChild(info);
 
         const zijde = document.createElement("div");
@@ -699,24 +753,18 @@ function tonen() {
         acties.appendChild(verwijder);
         zijde.appendChild(acties);
 
-        if (item.foto) {
-            try {
-                const url = new URL(item.foto);
+        if (geldigeUrl(item.foto) && item.foto) {
+            const img = document.createElement("img");
+            img.className = "concert-foto";
+            img.src = item.foto;
+            img.alt = "Foto " + item.groep;
+            img.loading = "lazy";
 
-                if (["https:", "http:"].includes(url.protocol)) {
-                    const img = document.createElement("img");
-                    img.className = "concert-foto";
-                    img.src = item.foto;
-                    img.alt = "Foto " + item.groep;
-                    img.loading = "lazy";
+            img.onerror = function() {
+                img.remove();
+            };
 
-                    img.onerror = function() {
-                        img.remove();
-                    };
-
-                    zijde.appendChild(img);
-                }
-            } catch (error) {}
+            zijde.appendChild(img);
         }
 
         kaart.appendChild(zijde);
@@ -727,7 +775,7 @@ function tonen() {
 
 // ENTER = OPSLAAN
 
-["groep", "datum", "uur", "zaal", "prijs", "foto"].forEach(id => {
+["groep", "datum", "uur", "zaal", "prijs", "foto", "ticket"].forEach(id => {
     document.getElementById(id).addEventListener("keydown", function(event) {
         if (event.key === "Enter") {
             event.preventDefault();
