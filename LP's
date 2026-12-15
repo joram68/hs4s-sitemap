@@ -13,8 +13,8 @@
 *{box-sizing:border-box}
 body{margin:0;padding:0;background:transparent;color:inherit;font-family:Georgia,serif}
 .lp-box{width:100%;max-width:760px;padding:9px 12px}
-
 button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+
 .hoofdknop,.bewaar,.annuleer,.scan-knop,.albumknop{
  background:#939393;color:white;border:0;border-radius:5px;
  padding:9px 12px;font-size:12px;font-weight:bold
@@ -22,6 +22,7 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 .hoofdknop{width:100%;text-align:left;margin-bottom:9px;font-size:13px}
 .hoofdknop:hover,.bewaar:hover,.scan-knop:hover,.albumknop:hover{background:#636363}
 .annuleer{background:#777}
+
 .invoer{
  background:#eeeeee;border:1px solid #d5d5d5;border-radius:8px;
  padding:10px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px
@@ -45,7 +46,7 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 .ster.actief{color:#d4a52c}
 
 .statistieken{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
-.stat{background:#eeeeee;border:1px solid #ddd;border-radius:5px;padding:6px 9px;font:11px Arial,sans-serif;color:#555}
+.stat{background:#eee;border:1px solid #ddd;border-radius:5px;padding:6px 9px;font:11px Arial,sans-serif;color:#555}
 .stat strong{color:#222}
 
 .zoekbalk{display:flex;gap:6px;margin:4px 0 10px}
@@ -56,7 +57,7 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 .zoekbalk select{max-width:125px}
 
 #lijst{display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
-.album{list-style:none;background:#eeeeee;color:#222;border:1px solid #d5d5d5;border-radius:8px;padding:10px 11px}
+.album{list-style:none;background:#eee;color:#222;border:1px solid #d5d5d5;border-radius:8px;padding:10px 11px}
 .album-kop{display:flex;align-items:center;gap:9px}
 .pijl{width:22px;height:28px;flex-shrink:0;border:0;background:transparent;color:#555;font-size:19px;transition:transform .2s}
 .pijl.open{transform:rotate(180deg)}
@@ -149,14 +150,18 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 </div>
 
 <div class="twee-kolommen">
-<div><label>Gesigneerd?</label><select id="gesigneerd"><option value="Nee">Nee</option><option value="Ja">Ja</option></select></div>
-<div><label>Kwaliteit</label><div class="sterren-keuze" id="sterren-keuze">
+<div><label>Gesigneerd?</label>
+<select id="gesigneerd"><option value="Nee">Nee</option><option value="Ja">Ja</option></select>
+</div>
+<div><label>Kwaliteit</label>
+<div class="sterren-keuze">
 <button class="ster" type="button" data-ster="1">★</button>
 <button class="ster" type="button" data-ster="2">★</button>
 <button class="ster" type="button" data-ster="3">★</button>
 <button class="ster" type="button" data-ster="4">★</button>
 <button class="ster" type="button" data-ster="5">★</button>
-</div></div>
+</div>
+</div>
 </div>
 
 <label>Extra's toegevoegd (stickers, inserts enz.)</label>
@@ -224,47 +229,64 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 </div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbzUHiVI2EBWmhguSd7S7Se0FN8H3QQP-Puo1FsJZ0wTLX9tqaSQzHfwbq4LUxPSC-6M/exec";
+const API="https://script.google.com/macros/s/AKfycbzXmYWdpWES2qbed-pU7-1f3keBGA0Qvnp9J_vD8u0HFqRoNXEvrhG3_s3BGwzKKTA/exec";
 
-let albums=[],bewerkId=null,bezig=false,laadNummer=0,sterrenWaarde=0,scannerReader=null,fotosActueel=[],fotoIndex=0;
+let albums=[],bewerkId=null,bezig=false,laadNummer=0,sterrenWaarde=0;
+let scannerReader=null,fotosActueel=[],fotoIndex=0;
 const openAlbums=new Set();
 const $=id=>document.getElementById(id);
 
 function veiligUrl(url){
  if(!url)return false;
- try{return ["http:","https:"].includes(new URL(url).protocol)}catch(e){return false}
+ try{return ["http:","https:"].includes(new URL(url).protocol)}
+ catch(e){return false}
 }
+
 function escapeHTML(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
+
 function prijsTonen(v){
  const n=Number(String(v||"").replace(",","."));
  return Number.isFinite(n)?n.toLocaleString("nl-BE",{style:"currency",currency:"EUR"}):"€ 0,00";
 }
+
 function datumTonen(v){
  if(!v)return "—";
  const p=String(v).split("-");
  if(p.length===2){
-  const d=new Date(Number(p[0]),Number(p[1])-1,1);
-  return d.toLocaleDateString("nl-BE",{month:"long",year:"numeric"});
+  return new Date(Number(p[0]),Number(p[1])-1,1)
+   .toLocaleDateString("nl-BE",{month:"long",year:"numeric"});
  }
  return v;
 }
 
 function formulierOpen(open){
  $("invoer").hidden=!open;
- $("formulier-openen").textContent=open?"− LP-formulier sluiten":"＋ LP toevoegen aan mijn collectie";
+ $("formulier-openen").textContent=open?
+ "− LP-formulier sluiten":"＋ LP toevoegen aan mijn collectie";
 }
 $("formulier-openen").addEventListener("click",()=>formulierOpen($("invoer").hidden));
 
 function sterrenInstellen(n){
  sterrenWaarde=Number(n)||0;
- document.querySelectorAll(".ster").forEach(b=>b.classList.toggle("actief",Number(b.dataset.ster)<=sterrenWaarde));
+ document.querySelectorAll(".ster").forEach(b=>
+  b.classList.toggle("actief",Number(b.dataset.ster)<=sterrenWaarde)
+ );
 }
-document.querySelectorAll(".ster").forEach(b=>b.addEventListener("click",()=>sterrenInstellen(b.dataset.ster)));
+document.querySelectorAll(".ster").forEach(b=>
+ b.addEventListener("click",()=>sterrenInstellen(b.dataset.ster))
+);
 
 function leegFormulier(){
- ["artiest","titel","genre","uitgebracht","aankoopdatum","extras","prijs","aankoopplaats","foto","extrafotos","website","barcode","aside","bside"].forEach(id=>$(id).value="");
+ [
+ "artiest","titel","genre","uitgebracht","aankoopdatum","extras",
+ "prijs","aankoopplaats","foto","extrafotos","website",
+ "barcode","aside","bside"
+ ].forEach(id=>$(id).value="");
+
  $("gesigneerd").value="Nee";
  sterrenInstellen(0);
  bewerkId=null;
@@ -272,13 +294,22 @@ function leegFormulier(){
  $("bewaar").textContent="LP toevoegen";
  $("melding").textContent="";
 }
+
 $("annuleer").addEventListener("click",()=>{
- leegFormulier();formulierOpen(false);stopScanner();
+ leegFormulier();
+ formulierOpen(false);
+ stopScanner();
 });
 
 function vullen(item){
  bewerkId=String(item.id);
- ["artiest","titel","genre","uitgebracht","aankoopdatum","extras","prijs","aankoopplaats","foto","extrafotos","website","barcode","aside","bside"].forEach(id=>$(id).value=item[id]||"");
+
+ [
+ "artiest","titel","genre","uitgebracht","aankoopdatum","extras",
+ "prijs","aankoopplaats","foto","extrafotos","website",
+ "barcode","aside","bside"
+ ].forEach(id=>$(id).value=item[id]||"");
+
  $("gesigneerd").value=item.gesigneerd||"Nee";
  sterrenInstellen(item.sterren);
  $("form-titel").textContent="✎ LP bewerken";
@@ -291,23 +322,47 @@ function vullen(item){
 
 function tracksTonen(tekst){
  if(!tekst)return '<div class="hulp">Nog geen tracks toegevoegd.</div>';
+
  return tekst.split("\n").filter(x=>x.trim()).map((regel,i)=>{
-  const delen=regel.split("|"),naam=delen[0].trim(),url=(delen[1]||"").trim();
-  return `<div class="track"><span>${i+1}.</span>${veiligUrl(url)?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHTML(naam)}</a>`:`<span>${escapeHTML(naam)}</span>`}</div>`;
+  const delen=regel.split("|");
+  const naam=delen[0].trim();
+  const url=(delen[1]||"").trim();
+
+  return `<div class="track">
+   <span>${i+1}.</span>
+   ${veiligUrl(url)?
+    `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHTML(naam)}</a>`:
+    `<span>${escapeHTML(naam)}</span>`}
+  </div>`;
  }).join("");
 }
+
 function trackGroep(naam,tekst,id){
- return `<div class="trackgroep"><button class="track-toggle" type="button" aria-expanded="false" data-track="${id}">${naam} <span>＋</span></button><div class="trackinhoud" id="${id}" hidden>${tracksTonen(tekst)}</div></div>`;
+ return `<div class="trackgroep">
+ <button class="track-toggle" type="button" aria-expanded="false" data-track="${id}">
+ ${naam} <span>＋</span></button>
+ <div class="trackinhoud" id="${id}" hidden>${tracksTonen(tekst)}</div>
+ </div>`;
 }
+
 function fotoLijst(item){
  const fotos=[];
  if(item.foto&&veiligUrl(item.foto))fotos.push(item.foto);
- String(item.extrafotos||"").split(/\n/).map(x=>x.trim()).filter(veiligUrl).forEach(x=>{if(!fotos.includes(x))fotos.push(x)});
+
+ String(item.extrafotos||"").split(/\n/).map(x=>x.trim())
+ .filter(x=>veiligUrl(x))
+ .forEach(x=>{if(!fotos.includes(x))fotos.push(x)});
+
  return fotos;
 }
+
 function fotovensterOpen(fotos,index){
- fotosActueel=fotos;fotoIndex=index;fotoTonen();$("fotovenster").classList.add("open");
+ fotosActueel=fotos;
+ fotoIndex=index;
+ fotoTonen();
+ $("fotovenster").classList.add("open");
 }
+
 function fotoTonen(){
  if(!fotosActueel.length)return;
  $("grote-foto").src=fotosActueel[fotoIndex];
@@ -315,13 +370,24 @@ function fotoTonen(){
  $("foto-vorige").style.display=fotosActueel.length>1?"block":"none";
  $("foto-volgende").style.display=fotosActueel.length>1?"block":"none";
 }
+
 function fotoSluiten(){
- $("fotovenster").classList.remove("open");$("grote-foto").src="";
+ $("fotovenster").classList.remove("open");
+ $("grote-foto").src="";
 }
+
 $("foto-sluiten").onclick=fotoSluiten;
-$("foto-vorige").onclick=()=>{fotoIndex=(fotoIndex-1+fotosActueel.length)%fotosActueel.length;fotoTonen()};
-$("foto-volgende").onclick=()=>{fotoIndex=(fotoIndex+1)%fotosActueel.length;fotoTonen()};
-$("fotovenster").addEventListener("click",e=>{if(e.target===$("fotovenster"))fotoSluiten()});
+$("foto-vorige").onclick=()=>{
+ fotoIndex=(fotoIndex-1+fotosActueel.length)%fotosActueel.length;
+ fotoTonen();
+};
+$("foto-volgende").onclick=()=>{
+ fotoIndex=(fotoIndex+1)%fotosActueel.length;
+ fotoTonen();
+};
+$("fotovenster").addEventListener("click",e=>{
+ if(e.target===$("fotovenster"))fotoSluiten();
+});
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape")fotoSluiten();
  if(!$("fotovenster").classList.contains("open"))return;
@@ -330,44 +396,72 @@ document.addEventListener("keydown",e=>{
 });
 
 function tonen(){
- const lijst=$("lijst");lijst.innerHTML="";
+ const lijst=$("lijst");
+ lijst.innerHTML="";
+
  $("aantal").textContent=albums.length;
- const totaal=albums.reduce((s,a)=>s+(Number(String(a.prijs||"").replace(",","."))||0),0);
+
+ const totaal=albums.reduce((s,a)=>
+  s+(Number(String(a.prijs||"").replace(",","."))||0),0
+ );
  $("waarde").textContent=prijsTonen(totaal);
 
  const genres=[...new Set(albums.map(a=>a.genre).filter(Boolean))].sort();
  const huidig=$("filter").value;
- $("filter").innerHTML='<option value="">Alle genres</option>'+genres.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join("");
+
+ $("filter").innerHTML='<option value="">Alle genres</option>'+
+ genres.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join("");
+
  $("filter").value=genres.includes(huidig)?huidig:"";
 
- const zoek=$("zoeken").value.toLowerCase(),genre=$("filter").value;
- const gefilterd=albums.filter(a=>(a.artiest+" "+a.titel+" "+a.genre).toLowerCase().includes(zoek)&&(!genre||a.genre===genre));
- gefilterd.sort((a,b)=>(a.artiest||"").localeCompare(b.artiest||"","nl"));
+ const zoek=$("zoeken").value.toLowerCase();
+ const genre=$("filter").value;
+
+ const gefilterd=albums.filter(a=>
+  (a.artiest+" "+a.titel+" "+a.genre).toLowerCase().includes(zoek)&&
+  (!genre||a.genre===genre)
+ );
+
+ gefilterd.sort((a,b)=>
+  (a.artiest||"").localeCompare(b.artiest||"","nl")
+ );
 
  if(!gefilterd.length){
-  const leeg=document.createElement("div");leeg.className="leeg";
-  leeg.textContent=albums.length?"Geen LP's gevonden.":"Je collectie is nog leeg. Voeg je eerste LP toe!";
-  lijst.appendChild(leeg);return;
+  const leeg=document.createElement("div");
+  leeg.className="leeg";
+  leeg.textContent=albums.length?
+   "Geen LP's gevonden.":"Je collectie is nog leeg. Voeg je eerste LP toe!";
+  lijst.appendChild(leeg);
+  return;
  }
 
  gefilterd.forEach(item=>{
-  const id=String(item.id),open=openAlbums.has(id),fotos=fotoLijst(item);
-  const kaart=document.createElement("li");kaart.className="album";
+  const id=String(item.id);
+  const open=openAlbums.has(id);
+  const fotos=fotoLijst(item);
+  const sterren=Math.max(0,Math.min(5,Number(item.sterren)||0));
+
+  const kaart=document.createElement("li");
+  kaart.className="album";
+
   kaart.innerHTML=`
    <div class="album-kop">
     <button class="pijl ${open?"open":""}" type="button" title="Details openen of sluiten">⌄</button>
-    ${fotos.length?`<img class="album-hoes" src="${escapeHTML(fotos[0])}" alt="Albumhoes">`:`<div class="album-hoes" style="display:grid;place-items:center">💿</div>`}
+    ${fotos.length?
+     `<img class="album-hoes" src="${escapeHTML(fotos[0])}" alt="Albumhoes">`:
+     `<div class="album-hoes" style="display:grid;place-items:center">💿</div>`}
     <div class="album-titel">
      <div class="album-artiest">${escapeHTML(item.artiest||"Onbekende artiest")}</div>
      <div class="album-naam">${escapeHTML(item.titel||"Naamloos album")}</div>
      <div class="album-meta">${escapeHTML(item.genre||"Genre onbekend")} · ${escapeHTML(datumTonen(item.uitgebracht))}</div>
-     <div class="album-meta">${"★".repeat(Math.max(0,Math.min(5,Number(item.sterren)||0)))}${"☆".repeat(5-Math.max(0,Math.min(5,Number(item.sterren)||0)))}</div>
+     <div class="album-meta">${"★".repeat(sterren)}${"☆".repeat(5-sterren)}</div>
     </div>
     <div class="album-acties">
      <button class="actie bewerk" type="button" title="LP bewerken">✎</button>
      <button class="actie verwijder" type="button" title="LP verwijderen">🗑</button>
     </div>
    </div>
+
    <div class="details" ${open?"":"hidden"}>
     <div class="detail-layout">
      <div class="detail-info">
@@ -376,40 +470,55 @@ function tonen(){
       <div class="detail-regel">📅 Uitgebracht: ${escapeHTML(datumTonen(item.uitgebracht))}</div>
       <div class="detail-regel">🛒 Aangekocht: ${escapeHTML(datumTonen(item.aankoopdatum))}</div>
       <div class="detail-regel">✍️ Gesigneerd: ${escapeHTML(item.gesigneerd||"Nee")}</div>
-      <div class="detail-regel">⭐ Kwaliteit: ${Number(item.sterren)||0}/5</div>
+      <div class="detail-regel">⭐ Kwaliteit: ${sterren}/5</div>
       <div class="detail-regel">💶 Prijs: ${escapeHTML(prijsTonen(item.prijs))}</div>
       <div class="detail-regel">📍 Aankoop: ${escapeHTML(item.aankoopplaats||"—")}</div>
       ${item.extras?`<div class="detail-regel">🎁 Extra's: ${escapeHTML(item.extras)}</div>`:""}
       ${item.barcode?`<div class="detail-regel">▦ Barcode: ${escapeHTML(item.barcode)}</div>`:""}
-      ${item.website&&veiligUrl(item.website)?`<a class="albumknop" href="${escapeHTML(item.website)}" target="_blank" rel="noopener noreferrer">🌐 Website artiest</a>`:""}
+      ${item.website&&veiligUrl(item.website)?
+       `<a class="albumknop" href="${escapeHTML(item.website)}" target="_blank" rel="noopener noreferrer">🌐 Website artiest</a>`:""}
      </div>
      ${fotos.length?`<img class="detail-foto hoofd-foto" src="${escapeHTML(fotos[0])}" alt="Albumhoes">`:""}
     </div>
-    ${fotos.length>1?`<div class="galerij">${fotos.map((f,i)=>`<img src="${escapeHTML(f)}" data-foto="${i}" alt="Albumfoto ${i+1}">`).join("")}</div>`:""}
+
+    ${fotos.length>1?
+     `<div class="galerij">${fotos.map((f,i)=>
+      `<img src="${escapeHTML(f)}" data-foto="${i}" alt="Albumfoto ${i+1}">`
+     ).join("")}</div>`:""}
+
     ${trackGroep("🎼 A-SIDE",item.aside,"a-"+id)}
     ${trackGroep("🎼 B-SIDE",item.bside,"b-"+id)}
    </div>`;
 
   kaart.querySelector(".pijl").addEventListener("click",()=>{
-   if(openAlbums.has(id))openAlbums.delete(id);else openAlbums.add(id);tonen();
+   if(openAlbums.has(id))openAlbums.delete(id);
+   else openAlbums.add(id);
+   tonen();
   });
+
   kaart.querySelector(".bewerk").addEventListener("click",()=>vullen(item));
+
   kaart.querySelector(".verwijder").addEventListener("click",()=>{
    if(confirm("Wil je deze LP definitief verwijderen?"))wissen(id);
   });
+
   kaart.querySelectorAll(".album-hoes,.hoofd-foto").forEach(img=>{
    if(fotos.length)img.addEventListener("click",()=>fotovensterOpen(fotos,0));
   });
+
   kaart.querySelectorAll(".galerij img").forEach(img=>{
    img.addEventListener("click",()=>fotovensterOpen(fotos,Number(img.dataset.foto)));
   });
+
   kaart.querySelectorAll(".track-toggle").forEach(btn=>{
    btn.addEventListener("click",()=>{
-    const inhoud=$(btn.dataset.track);inhoud.hidden=!inhoud.hidden;
+    const inhoud=$(btn.dataset.track);
+    inhoud.hidden=!inhoud.hidden;
     btn.setAttribute("aria-expanded",String(!inhoud.hidden));
     btn.querySelector("span").textContent=inhoud.hidden?"＋":"−";
    });
   });
+
   lijst.appendChild(kaart);
  });
 }
@@ -417,105 +526,206 @@ function tonen(){
 $("zoeken").addEventListener("input",tonen);
 $("filter").addEventListener("change",tonen);
 
+/* GEGEVENS OPHALEN */
+
 function laden(){
  if(bezig)return;
- const callback="hs4sLP_"+Date.now()+"_"+(++laadNummer),script=document.createElement("script");
- let klaar=false;const timeout=setTimeout(afronden,15000);
- function afronden(){if(klaar)return;klaar=true;clearTimeout(timeout);delete window[callback];script.remove()}
- window[callback]=data=>{albums=Array.isArray(data)?data:[];tonen();afronden()};
+
+ const callback="hs4sLP_"+Date.now()+"_"+(++laadNummer);
+ const script=document.createElement("script");
+ let klaar=false;
+
+ const timeout=setTimeout(afronden,15000);
+
+ function afronden(){
+  if(klaar)return;
+  klaar=true;
+  clearTimeout(timeout);
+  delete window[callback];
+  script.remove();
+ }
+
+ window[callback]=data=>{
+  albums=Array.isArray(data)?data:[];
+  tonen();
+  afronden();
+ };
+
  script.onerror=afronden;
  script.src=API+"?callback="+callback+"&_="+Date.now();
  document.body.appendChild(script);
 }
 
+/* TOEVOEGEN EN BEWERKEN */
+
 $("bewaar").addEventListener("click",opslaan);
 
 async function opslaan(){
  if(bezig)return;
+
  if(!$("artiest").value.trim()||!$("titel").value.trim()){
-  alert("Vul minstens artiest en albumtitel in.");return;
+  alert("Vul minstens artiest en albumtitel in.");
+  return;
  }
+
  for(const id of ["foto","website"]){
   const value=$(id).value.trim();
-  if(value&&!veiligUrl(value)){alert("Controleer de URL bij "+id+".");$(id).focus();return}
+  if(value&&!veiligUrl(value)){
+   alert("Controleer de URL bij "+id+".");
+   $(id).focus();
+   return;
+  }
  }
+
  if($("prijs").value!==""&&Number($("prijs").value)<0){
-  alert("De prijs mag niet negatief zijn.");$("prijs").focus();return;
+  alert("De prijs mag niet negatief zijn.");
+  $("prijs").focus();
+  return;
  }
 
  const params={
   action:bewerkId?"update":"add",
-  artiest:$("artiest").value.trim(),titel:$("titel").value.trim(),
-  genre:$("genre").value.trim(),uitgebracht:$("uitgebracht").value,
-  aankoopdatum:$("aankoopdatum").value,gesigneerd:$("gesigneerd").value,
-  extras:$("extras").value.trim(),prijs:$("prijs").value,
-  sterren:sterrenWaarde,aankoopplaats:$("aankoopplaats").value.trim(),
-  foto:$("foto").value.trim(),extrafotos:$("extrafotos").value.trim(),
-  website:$("website").value.trim(),barcode:$("barcode").value.trim(),
-  aside:$("aside").value.trim(),bside:$("bside").value.trim()
+  artiest:$("artiest").value.trim(),
+  titel:$("titel").value.trim(),
+  genre:$("genre").value.trim(),
+  uitgebracht:$("uitgebracht").value,
+  aankoopdatum:$("aankoopdatum").value,
+  gesigneerd:$("gesigneerd").value,
+  extras:$("extras").value.trim(),
+  prijs:$("prijs").value,
+  sterren:sterrenWaarde,
+  aankoopplaats:$("aankoopplaats").value.trim(),
+  foto:$("foto").value.trim(),
+  extrafotos:$("extrafotos").value.trim(),
+  website:$("website").value.trim(),
+  barcode:$("barcode").value.trim(),
+  aside:$("aside").value.trim(),
+  bside:$("bside").value.trim()
  };
+
  if(bewerkId)params.id=bewerkId;
 
- bezig=true;$("bewaar").disabled=true;$("melding").textContent="Bezig met opslaan...";
+ bezig=true;
+ $("bewaar").disabled=true;
+ $("melding").textContent="Bezig met opslaan...";
 
  try{
-  await fetch(API,{method:"POST",mode:"no-cors",body:new URLSearchParams(params)});
-  await new Promise(r=>setTimeout(r,1400));
-  leegFormulier();formulierOpen(false);
+  await fetch(API,{
+   method:"POST",
+   mode:"no-cors",
+   body:new URLSearchParams(params)
+  });
+
+  await new Promise(r=>setTimeout(r,1500));
+  leegFormulier();
+  formulierOpen(false);
+
  }catch(e){
   $("melding").textContent="Er is een fout opgetreden. Probeer opnieuw.";
  }finally{
-  bezig=false;$("bewaar").disabled=false;laden();
+  bezig=false;
+  $("bewaar").disabled=false;
+  laden();
  }
 }
 
+/* VERWIJDEREN */
+
 function wissen(id){
  if(bezig)return;
+
  bezig=true;
- const callback="hs4sLPDelete_"+Date.now()+"_"+(++laadNummer),script=document.createElement("script");
- let klaar=false;const timeout=setTimeout(()=>afronden(false),15000);
+
+ const callback="hs4sLPDelete_"+Date.now()+"_"+(++laadNummer);
+ const script=document.createElement("script");
+ let klaar=false;
+
+ const timeout=setTimeout(()=>afronden(false),15000);
+
  function afronden(ok){
-  if(klaar)return;klaar=true;clearTimeout(timeout);
-  delete window[callback];script.remove();bezig=false;
-  if(ok){openAlbums.delete(id);laden()}
-  else alert("Verwijderen is niet bevestigd. Probeer opnieuw.");
+  if(klaar)return;
+  klaar=true;
+  clearTimeout(timeout);
+  delete window[callback];
+  script.remove();
+  bezig=false;
+
+  if(ok){
+   openAlbums.delete(id);
+   laden();
+  }else{
+   alert("Verwijderen is niet bevestigd. Probeer opnieuw.");
+  }
  }
+
  window[callback]=result=>afronden(result&&result.ok===true);
  script.onerror=()=>afronden(false);
- script.src=API+"?action=delete&id="+encodeURIComponent(id)+"&callback="+callback+"&_="+Date.now();
+
+ script.src=API+
+  "?action=delete&id="+encodeURIComponent(id)+
+  "&callback="+callback+"&_="+Date.now();
+
  document.body.appendChild(script);
 }
+
+/* BARCODE SCANNER */
 
 $("scan-openen").addEventListener("click",startScanner);
 $("scan-stop").addEventListener("click",stopScanner);
 
 async function startScanner(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  alert("Camera niet beschikbaar. Open de pagina via HTTPS en geef cameratoegang.");return;
+  alert("Camera niet beschikbaar. Open de pagina via HTTPS en geef cameratoegang.");
+  return;
  }
- if(typeof ZXing==="undefined"){alert("De scannerbibliotheek kon niet geladen worden.");return}
+
+ if(typeof ZXing==="undefined"){
+  alert("De scannerbibliotheek kon niet geladen worden.");
+  return;
+ }
+
  $("scanner").hidden=false;
+
  try{
   scannerReader=new ZXing.BrowserMultiFormatReader();
+
   const devices=await scannerReader.listVideoInputDevices();
   if(!devices.length)throw new Error("Geen camera gevonden");
+
   const camera=devices.find(d=>/back|rear|environment/i.test(d.label))||devices[devices.length-1];
-  scannerReader.decodeFromVideoDevice(camera.deviceId,$("scanner-video"),result=>{
-   if(result){$("barcode").value=result.getText();stopScanner();$("melding").textContent="Barcode gelezen. Controleer het nummer."}
-  });
+
+  scannerReader.decodeFromVideoDevice(
+   camera.deviceId,
+   $("scanner-video"),
+   result=>{
+    if(result){
+     $("barcode").value=result.getText();
+     stopScanner();
+     $("melding").textContent="Barcode gelezen. Controleer het nummer.";
+    }
+   }
+  );
+
  }catch(e){
-  alert("Camera kon niet gestart worden. Controleer de cameratoegang.");stopScanner();
+  alert("Camera kon niet gestart worden. Controleer de cameratoegang.");
+  stopScanner();
  }
 }
 
 function stopScanner(){
- if(scannerReader){try{scannerReader.reset()}catch(e){}scannerReader=null}
- $("scanner").hidden=true;$("scanner-video").srcObject=null;
+ if(scannerReader){
+  try{scannerReader.reset()}catch(e){}
+  scannerReader=null;
+ }
+ $("scanner").hidden=true;
+ $("scanner-video").srcObject=null;
 }
+
+/* START */
 
 laden();
 setInterval(laden,30000);
+
 </script>
 </body>
 </html>
-
