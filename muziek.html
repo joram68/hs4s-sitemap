@@ -181,28 +181,35 @@ input {
     cursor: wait;
 }
 
-/* UITKLAPPEN */
+/* MOOIERE RONDE UITKLAPKNOP */
 
 .uitklap-knop {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border: none;
-    border-radius: 5px;
-    background: #d8d8d8;
-    color: #333;
-    font-size: 19px;
+    border-radius: 50%;
+    background: #939393;
+    color: #fff;
+    font-size: 22px;
+    font-weight: bold;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    transition: background .2s ease, transform .2s ease;
 }
 
 .uitklap-knop:hover {
-    background: #c5c5c5;
+    background: #636363;
 }
 
-/* DETAILS VAN CONCERT */
+.uitklap-knop:focus-visible {
+    outline: 2px solid #333;
+    outline-offset: 2px;
+}
+
+/* DETAILGEDEELTE */
 
 .concert-details {
     display: flex;
@@ -315,8 +322,9 @@ input {
     }
 
     .uitklap-knop {
-        width: 27px;
-        height: 27px;
+        width: 30px;
+        height: 30px;
+        font-size: 20px;
     }
 
     .ticket-knop {
@@ -358,28 +366,18 @@ input {
 
 <div class="muziek-box">
 
-    <!-- FORMULIER OPENEN -->
-
     <button id="formulier-openen" type="button" aria-expanded="false">
         ＋ Concert of Festival toevoegen
     </button>
 
-    <!-- INVOERFORMULIER -->
-
     <div class="invoer" id="invoer-formulier" hidden>
 
         <input id="groep" type="text" placeholder="Naam groep...">
-
         <input id="datum" type="date" aria-label="Datum optreden">
-
         <input id="uur" type="time" aria-label="Aanvangsuur">
-
         <input id="zaal" type="text" placeholder="Concertzaal...">
-
         <input id="prijs" type="number" min="0" step="0.01" placeholder="Prijs (€)">
-
         <input id="foto" type="url" placeholder="Link naar foto van de groep...">
-
         <input id="ticket" type="url" placeholder="Link naar tickets kopen...">
 
         <div class="form-knoppen">
@@ -402,7 +400,6 @@ let laadBezig = false;
 let nummer = 0;
 let bewerkId = null;
 
-// Bewaart welke concertkaarten open staan.
 const openConcerten = new Set();
 
 const formulier = document.getElementById("invoer-formulier");
@@ -415,11 +412,9 @@ function formulierOpen(open) {
     formulier.hidden = !open;
     formulierKnop.setAttribute("aria-expanded", String(open));
 
-    if (open) {
-        formulierKnop.textContent = "− Concert of Festival sluiten";
-    } else {
-        formulierKnop.textContent = "＋ Concert of Festival toevoegen";
-    }
+    formulierKnop.textContent = open
+        ? "− Concert of Festival sluiten"
+        : "＋ Concert of Festival toevoegen";
 }
 
 formulierKnop.addEventListener("click", function() {
@@ -596,7 +591,7 @@ function bewerken(item) {
 }
 
 
-// BEWERKEN ANNULEREN / FORMULIER SLUITEN
+// ANNULEREN
 
 function annuleren() {
     bewerkId = null;
@@ -877,12 +872,16 @@ function tonen() {
         acties.appendChild(bewerkKnop);
         acties.appendChild(verwijder);
 
-        // UITKLAPPEN
+        // RONDE UITKLAPKNOP
 
         const uitklap = document.createElement("button");
         uitklap.className = "uitklap-knop";
         uitklap.type = "button";
-        uitklap.textContent = open ? "⌃" : "⌄";
+
+        uitklap.innerHTML = open
+            ? "&#8963;"
+            : "&#8964;";
+
         uitklap.title = open ? "Details sluiten" : "Details openen";
         uitklap.setAttribute("aria-expanded", String(open));
 
