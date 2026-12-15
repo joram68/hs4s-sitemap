@@ -139,7 +139,7 @@ input {
     min-width: 0;
 }
 
-/* GROEPSNAAM - TITEL */
+/* GROEPSNAAM */
 
 .groepnaam {
     font-family: Georgia, serif;
@@ -155,6 +155,8 @@ input {
     color: #555;
     margin-top: 4px;
 }
+
+/* ACTIEKNOPPEN RECHTS */
 
 .kop-acties {
     display: flex;
@@ -183,10 +185,10 @@ input {
     cursor: wait;
 }
 
-/* ELEGANT UITKLAPPPIJTJE */
+/* ELEGANTE PIJL LINKS */
 
 .uitklap-knop {
-    width: 30px;
+    width: 25px;
     height: 30px;
     border: none;
     background: transparent;
@@ -196,7 +198,7 @@ input {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    padding: 3px;
+    padding: 2px;
 }
 
 .uitklap-knop svg {
@@ -274,6 +276,8 @@ input {
     color: white;
 }
 
+/* FOTO */
+
 .concert-zijde {
     width: 115px;
     flex-shrink: 0;
@@ -339,7 +343,7 @@ input {
     }
 
     .uitklap-knop {
-        width: 28px;
+        width: 23px;
         height: 28px;
     }
 
@@ -379,6 +383,10 @@ input {
     .actie-knop {
         font-size: 14px;
     }
+
+    .kop-acties {
+        gap: 2px;
+    }
 }
 </style>
 </head>
@@ -387,9 +395,13 @@ input {
 
 <div class="muziek-box">
 
+    <!-- CONCERT TOEVOEGEN -->
+
     <button id="formulier-openen" type="button" aria-expanded="false">
         ＋ Concert of Festival toevoegen
     </button>
+
+    <!-- INVOERFORMULIER -->
 
     <div class="invoer" id="invoer-formulier" hidden>
 
@@ -846,6 +858,35 @@ function tonen() {
         const kop = document.createElement("div");
         kop.className = "concert-kop";
 
+        // PIJLTJE LINKS
+
+        const uitklap = document.createElement("button");
+        uitklap.className = "uitklap-knop";
+        uitklap.type = "button";
+
+        uitklap.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"></path>
+            </svg>
+        `;
+
+        uitklap.title = open ? "Details sluiten" : "Details openen";
+        uitklap.setAttribute("aria-expanded", String(open));
+
+        uitklap.addEventListener("click", function() {
+            if (openConcerten.has(id)) {
+                openConcerten.delete(id);
+            } else {
+                openConcerten.add(id);
+            }
+
+            tonen();
+        });
+
+        kop.appendChild(uitklap);
+
+        // GROEPSNAAM EN DATUM
+
         const titel = document.createElement("div");
         titel.className = "concert-titel";
 
@@ -861,7 +902,7 @@ function tonen() {
         titel.appendChild(kopDatum);
         kop.appendChild(titel);
 
-        // ACTIEKNOPPEN
+        // BEWERKEN EN VERWIJDEREN RECHTS
 
         const acties = document.createElement("div");
         acties.className = "kop-acties";
@@ -893,32 +934,6 @@ function tonen() {
         acties.appendChild(bewerkKnop);
         acties.appendChild(verwijder);
 
-        // ELEGANTE CHEVRON
-
-        const uitklap = document.createElement("button");
-        uitklap.className = "uitklap-knop";
-        uitklap.type = "button";
-
-        uitklap.innerHTML = `
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 9l6 6 6-6"></path>
-            </svg>
-        `;
-
-        uitklap.title = open ? "Details sluiten" : "Details openen";
-        uitklap.setAttribute("aria-expanded", String(open));
-
-        uitklap.addEventListener("click", function() {
-            if (openConcerten.has(id)) {
-                openConcerten.delete(id);
-            } else {
-                openConcerten.add(id);
-            }
-
-            tonen();
-        });
-
-        acties.appendChild(uitklap);
         kop.appendChild(acties);
         kaart.appendChild(kop);
 
