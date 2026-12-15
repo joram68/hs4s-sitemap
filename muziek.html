@@ -126,7 +126,7 @@ input {
     transition: opacity .2s ease;
 }
 
-/* BOVENSTE RIJ VAN DE KAART */
+/* BOVENSTE RIJ */
 
 .concert-kop {
     display: flex;
@@ -139,9 +139,11 @@ input {
     min-width: 0;
 }
 
+/* GROEPSNAAM - TITEL */
+
 .groepnaam {
     font-family: Georgia, serif;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: bold;
     overflow-wrap: anywhere;
 }
@@ -181,32 +183,45 @@ input {
     cursor: wait;
 }
 
-/* MOOIERE RONDE UITKLAPKNOP */
+/* ELEGANT UITKLAPPPIJTJE */
 
 .uitklap-knop {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border: none;
-    border-radius: 50%;
-    background: #939393;
-    color: #fff;
-    font-size: 22px;
-    font-weight: bold;
+    background: transparent;
+    color: #555;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background .2s ease, transform .2s ease;
+    padding: 3px;
+}
+
+.uitklap-knop svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .25s ease;
+}
+
+.uitklap-knop[aria-expanded="true"] svg {
+    transform: rotate(180deg);
 }
 
 .uitklap-knop:hover {
-    background: #636363;
+    color: #111;
 }
 
 .uitklap-knop:focus-visible {
-    outline: 2px solid #333;
+    outline: 1px solid #777;
     outline-offset: 2px;
+    border-radius: 4px;
 }
 
 /* DETAILGEDEELTE */
@@ -238,6 +253,8 @@ input {
     margin-bottom: 4px;
     overflow-wrap: anywhere;
 }
+
+/* TICKETKNOP */
 
 .ticket-knop {
     display: inline-block;
@@ -289,7 +306,7 @@ input {
     }
 
     .groepnaam {
-        font-size: 17px;
+        font-size: 16px;
     }
 
     .kop-datum {
@@ -322,9 +339,13 @@ input {
     }
 
     .uitklap-knop {
-        width: 30px;
-        height: 30px;
-        font-size: 20px;
+        width: 28px;
+        height: 28px;
+    }
+
+    .uitklap-knop svg {
+        width: 18px;
+        height: 18px;
     }
 
     .ticket-knop {
@@ -872,15 +893,17 @@ function tonen() {
         acties.appendChild(bewerkKnop);
         acties.appendChild(verwijder);
 
-        // RONDE UITKLAPKNOP
+        // ELEGANTE CHEVRON
 
         const uitklap = document.createElement("button");
         uitklap.className = "uitklap-knop";
         uitklap.type = "button";
 
-        uitklap.innerHTML = open
-            ? "&#8963;"
-            : "&#8964;";
+        uitklap.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"></path>
+            </svg>
+        `;
 
         uitklap.title = open ? "Details sluiten" : "Details openen";
         uitklap.setAttribute("aria-expanded", String(open));
