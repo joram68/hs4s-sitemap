@@ -186,11 +186,25 @@ let bezig = false;
 let huidigConcert = null;
 
 
-// DATUM OMZETTEN NAAR DATE-INPUT
+// DATUM HERKENNEN EN OMZETTEN
 
 function datumVoorInput(value) {
-    const tekst = String(value || "").trim();
+    if (value === null || value === undefined || value === "") {
+        return "";
+    }
 
+    // Google Sheets kan soms een datum als getal doorgeven
+    if (typeof value === "number" && value > 10000) {
+        const datum = new Date(Date.UTC(1899, 11, 30) + value * 86400000);
+
+        return datum.getUTCFullYear() + "-" +
+            String(datum.getUTCMonth() + 1).padStart(2, "0") + "-" +
+            String(datum.getUTCDate()).padStart(2, "0");
+    }
+
+    const tekst = String(value).trim();
+
+    // Formaat dd-mm-jjjj
     let m = tekst.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
 
     if (m) {
@@ -199,10 +213,29 @@ function datumVoorInput(value) {
             m[1].padStart(2, "0");
     }
 
+    // Formaat dd/mm/jjjj
+    m = tekst.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+
+    if (m) {
+        return m[3] + "-" +
+            m[2].padStart(2, "0") + "-" +
+            m[1].padStart(2, "0");
+    }
+
+    // Formaat jjjj-mm-dd
     m = tekst.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
     if (m) {
         return m[1] + "-" + m[2] + "-" + m[3];
+    }
+
+    // Andere datumformaten
+    const d = new Date(tekst);
+
+    if (!isNaN(d.getTime())) {
+        return d.getFullYear() + "-" +
+            String(d.getMonth() + 1).padStart(2, "0") + "-" +
+            String(d.getDate()).padStart(2, "0");
     }
 
     return "";
@@ -213,6 +246,7 @@ function datumVoorInput(value) {
 
 function datumAlsTijdstip(value) {
     const iso = datumVoorInput(value);
+
     if (!iso) return null;
 
     const delen = iso.split("-").map(Number);
@@ -229,6 +263,7 @@ function datumAlsTijdstip(value) {
 
 function datumTonen(value) {
     const iso = datumVoorInput(value);
+
     if (!iso) return "";
 
     const delen = iso.split("-").map(Number);
@@ -249,7 +284,10 @@ function datumTonen(value) {
 
 function uurTonen(value) {
     const m = String(value || "").match(/(?:\s|T)(\d{1,2}):(\d{2})/);
-    return m ? m[1].padStart(2, "0") + ":" + m[2] : "";
+
+    return m
+        ? m[1].padStart(2, "0") + ":" + m[2]
+        : "";
 }
 
 
@@ -285,6 +323,7 @@ function geldigeUrl(value) {
 
 function eerstvolgendeConcert(data) {
     const nu = new Date();
+
     const vandaag = new Date(
         nu.getFullYear(),
         nu.getMonth(),
@@ -294,6 +333,7 @@ function eerstvolgendeConcert(data) {
     return data
         .filter(item => {
             const datum = datumAlsTijdstip(item.datum);
+
             return datum !== null && datum >= vandaag;
         })
         .sort((a, b) => {
@@ -333,7 +373,8 @@ function tonenConcert(item) {
 
     if (!item) {
         container.className = "melding";
-        container.textContent = "Er zijn momenteel geen toekomstige concerten gepland.";
+        container.textContent =
+            "Er zijn momenteel geen toekomstige concerten gepland.";
         return;
     }
 
@@ -440,6 +481,7 @@ function laden() {
     const script = document.createElement("script");
 
     let afgehandeld = false;
+
     const timeout = setTimeout(afronden, 15000);
 
     function afronden() {
@@ -492,4 +534,3 @@ setInterval(updateAfteller, 60000);
 
 </body>
 </html>
-
