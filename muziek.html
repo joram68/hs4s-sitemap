@@ -7,9 +7,7 @@
 <title>HS4S Muziek</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -42,9 +40,7 @@ body {
     margin-bottom: 10px;
 }
 
-#formulier-openen:hover {
-    background: #636363;
-}
+#formulier-openen:hover { background: #636363; }
 
 /* INVOERFORMULIER */
 
@@ -59,9 +55,7 @@ body {
     border-radius: 8px;
 }
 
-.invoer[hidden] {
-    display: none !important;
-}
+.invoer[hidden] { display: none !important; }
 
 input {
     width: 100%;
@@ -95,13 +89,8 @@ input {
     background: #636363;
 }
 
-#annuleer-knop {
-    background: #777;
-}
-
-#plus-knop:disabled {
-    opacity: .5;
-}
+#annuleer-knop { background: #777; }
+#plus-knop:disabled { opacity: .5; }
 
 /* CONCERTLIJST */
 
@@ -113,8 +102,6 @@ input {
     margin: 0;
 }
 
-/* CONCERTKAART */
-
 .concert {
     list-style: none;
     width: 100%;
@@ -123,7 +110,6 @@ input {
     border: 1px solid #d5d5d5;
     border-radius: 8px;
     padding: 12px 15px;
-    transition: opacity .2s ease;
 }
 
 /* BOVENSTE RIJ */
@@ -138,8 +124,6 @@ input {
     flex: 1;
     min-width: 0;
 }
-
-/* GROEPSNAAM */
 
 .groepnaam {
     font-family: Georgia, serif;
@@ -156,7 +140,7 @@ input {
     margin-top: 4px;
 }
 
-/* ACTIEKNOPPEN RECHTS */
+/* ACTIEKNOPPEN */
 
 .kop-acties {
     display: flex;
@@ -173,19 +157,12 @@ input {
     cursor: pointer;
     font-size: 17px;
     line-height: 1;
-    touch-action: manipulation;
 }
 
-.actie-knop:hover {
-    color: #111;
-}
+.actie-knop:hover { color: #111; }
+.actie-knop:disabled { opacity: .4; cursor: wait; }
 
-.actie-knop:disabled {
-    opacity: .4;
-    cursor: wait;
-}
-
-/* ELEGANTE PIJL LINKS */
+/* PIJL LINKS */
 
 .uitklap-knop {
     width: 25px;
@@ -216,17 +193,9 @@ input {
     transform: rotate(180deg);
 }
 
-.uitklap-knop:hover {
-    color: #111;
-}
+.uitklap-knop:hover { color: #111; }
 
-.uitklap-knop:focus-visible {
-    outline: 1px solid #777;
-    outline-offset: 2px;
-    border-radius: 4px;
-}
-
-/* DETAILGEDEELTE */
+/* DETAILS */
 
 .concert-details {
     display: flex;
@@ -238,9 +207,7 @@ input {
     border-top: 1px solid #d5d5d5;
 }
 
-.concert-details[hidden] {
-    display: none !important;
-}
+.concert-details[hidden] { display: none !important; }
 
 .concert-info {
     flex: 1;
@@ -256,11 +223,18 @@ input {
     overflow-wrap: anywhere;
 }
 
-/* TICKETKNOP */
+/* TICKET EN AFTELLER NAAST ELKAAR */
+
+.concert-extra {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+}
 
 .ticket-knop {
     display: inline-block;
-    margin-top: 8px;
     padding: 8px 13px;
     background: #939393;
     color: white;
@@ -269,11 +243,27 @@ input {
     font-family: Arial, sans-serif;
     font-size: 12px;
     font-weight: bold;
+    white-space: nowrap;
 }
 
 .ticket-knop:hover {
     background: #636363;
     color: white;
+}
+
+/* AFTELLER */
+
+.afteller {
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 8px 12px;
+    background: #D4D4D4;
+    color: #509962;
+    border-radius: 8px;
+    display: inline-block;
+    text-align: center;
+    white-space: nowrap;
 }
 
 /* FOTO */
@@ -301,92 +291,30 @@ input {
 /* MOBIEL */
 
 @media (max-width: 600px) {
-    .muziek-box {
-        padding: 8px 10px;
-    }
-
-    .concert {
-        padding: 11px;
-    }
-
-    .groepnaam {
-        font-size: 16px;
-    }
-
-    .kop-datum {
-        font-size: 11px;
-    }
-
-    .concert-details {
-        gap: 10px;
-    }
-
-    .concert-regel {
-        font-size: 12px;
-    }
-
-    .concert-zijde {
-        width: 85px;
-    }
-
-    .concert-foto {
-        width: 85px;
-        height: 85px;
-    }
-
-    .actie-knop {
-        font-size: 15px;
-    }
-
-    .kop-acties {
-        gap: 4px;
-    }
-
-    .uitklap-knop {
-        width: 23px;
-        height: 28px;
-    }
-
-    .uitklap-knop svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    .ticket-knop {
-        font-size: 11px;
-        padding: 7px 9px;
-    }
+    .muziek-box { padding: 8px 10px; }
+    .concert { padding: 11px; }
+    .groepnaam { font-size: 16px; }
+    .kop-datum { font-size: 11px; }
+    .concert-details { gap: 10px; }
+    .concert-regel { font-size: 12px; }
+    .concert-zijde { width: 85px; }
+    .concert-foto { width: 85px; height: 85px; }
+    .actie-knop { font-size: 15px; }
+    .kop-acties { gap: 4px; }
+    .uitklap-knop { width: 23px; height: 28px; }
+    .uitklap-knop svg { width: 18px; height: 18px; }
+    .ticket-knop { font-size: 11px; padding: 7px 9px; }
+    .afteller { font-size: 11px; padding: 7px 9px; }
 }
 
 @media (max-width: 350px) {
-    .concert {
-        padding: 9px;
-    }
-
-    .groepnaam {
-        font-size: 15px;
-    }
-
-    .concert-zijde {
-        width: 68px;
-    }
-
-    .concert-foto {
-        width: 68px;
-        height: 68px;
-    }
-
-    .concert-regel {
-        font-size: 11px;
-    }
-
-    .actie-knop {
-        font-size: 14px;
-    }
-
-    .kop-acties {
-        gap: 2px;
-    }
+    .concert { padding: 9px; }
+    .groepnaam { font-size: 15px; }
+    .concert-zijde { width: 68px; }
+    .concert-foto { width: 68px; height: 68px; }
+    .concert-regel { font-size: 11px; }
+    .actie-knop { font-size: 14px; }
+    .kop-acties { gap: 2px; }
 }
 </style>
 </head>
@@ -395,16 +323,11 @@ input {
 
 <div class="muziek-box">
 
-    <!-- CONCERT TOEVOEGEN -->
-
     <button id="formulier-openen" type="button" aria-expanded="false">
         ＋ Concert of Festival toevoegen
     </button>
 
-    <!-- INVOERFORMULIER -->
-
     <div class="invoer" id="invoer-formulier" hidden>
-
         <input id="groep" type="text" placeholder="Naam groep...">
         <input id="datum" type="date" aria-label="Datum optreden">
         <input id="uur" type="time" aria-label="Aanvangsuur">
@@ -417,7 +340,6 @@ input {
             <button id="plus-knop" type="button" onclick="opslaan()">Toevoegen</button>
             <button id="annuleer-knop" type="button" onclick="annuleren()" hidden>Annuleren</button>
         </div>
-
     </div>
 
     <ul id="lijst"></ul>
@@ -523,7 +445,9 @@ function datumVoorInput(value) {
 
     m = tekst.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
-    if (m) return m[1] + "-" + m[2] + "-" + m[3];
+    if (m) {
+        return m[1] + "-" + m[2] + "-" + m[3];
+    }
 
     const d = new Date(tekst);
 
@@ -534,6 +458,22 @@ function datumVoorInput(value) {
     }
 
     return "";
+}
+
+
+// DATUM ALS LOKALE MIDDERNACHT
+
+function datumAlsTijdstip(value) {
+    const iso = datumVoorInput(value);
+    if (!iso) return null;
+
+    const delen = iso.split("-").map(Number);
+
+    return new Date(
+        delen[0],
+        delen[1] - 1,
+        delen[2]
+    ).getTime();
 }
 
 
@@ -595,6 +535,27 @@ function prijsTonen(value) {
 }
 
 
+// AFTELLER BIJWERKEN
+
+function updateAftellers() {
+    const nu = new Date();
+
+    document.querySelectorAll(".afteller[data-doel]").forEach(el => {
+        const doel = Number(el.dataset.doel);
+
+        if (!Number.isFinite(doel)) return;
+
+        const dagen = Math.ceil(
+            (doel - nu.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        el.textContent = dagen > 0
+            ? `⏳  - Nog ${dagen} dagen te gaan!`
+            : "🤘 - Het is zover! - 🎸";
+    });
+}
+
+
 // FORMULIER VULLEN VOOR BEWERKEN
 
 function bewerken(item) {
@@ -614,13 +575,9 @@ function bewerken(item) {
     document.getElementById("annuleer-knop").hidden = false;
 
     formulierOpen(true);
-
     document.getElementById("groep").focus();
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 
@@ -655,7 +612,6 @@ function laden() {
     const script = document.createElement("script");
 
     let afgehandeld = false;
-
     const timeout = setTimeout(afronden, 15000);
 
     function afronden() {
@@ -724,12 +680,9 @@ async function opslaan() {
 
     if (datum.value) {
         const delen = datum.value.split("-");
-
         datumUur = delen[2] + "-" + delen[1] + "-" + delen[0];
 
-        if (uur.value) {
-            datumUur += " " + uur.value;
-        }
+        if (uur.value) datumUur += " " + uur.value;
     }
 
     const parameters = {
@@ -742,9 +695,7 @@ async function opslaan() {
         ticket: ticket.value.trim()
     };
 
-    if (bewerkId) {
-        parameters.id = bewerkId;
-    }
+    if (bewerkId) parameters.id = bewerkId;
 
     bezig = true;
     knop.disabled = true;
@@ -757,7 +708,6 @@ async function opslaan() {
         });
 
         await new Promise(resolve => setTimeout(resolve, 1500));
-
         annuleren();
 
     } catch (error) {
@@ -780,14 +730,12 @@ function wissen(id, knop) {
     knop.disabled = true;
 
     const kaart = knop.closest(".concert");
-
     if (kaart) kaart.style.opacity = "0.4";
 
     const callback = "hs4sDelete_" + Date.now() + "_" + (++nummer);
     const script = document.createElement("script");
 
     let afgehandeld = false;
-
     const timeout = setTimeout(() => afronden(false), 15000);
 
     function afronden(ok) {
@@ -896,13 +844,14 @@ function tonen() {
 
         const kopDatum = document.createElement("div");
         kopDatum.className = "kop-datum";
-        kopDatum.textContent = "📅 " + (datumTonen(item.datum) || "Datum niet ingevuld");
+        kopDatum.textContent = "📅 " +
+            (datumTonen(item.datum) || "Datum niet ingevuld");
 
         titel.appendChild(naam);
         titel.appendChild(kopDatum);
         kop.appendChild(titel);
 
-        // BEWERKEN EN VERWIJDEREN RECHTS
+        // BEWERKEN EN VERWIJDEREN
 
         const acties = document.createElement("div");
         acties.className = "kop-acties";
@@ -933,8 +882,8 @@ function tonen() {
 
         acties.appendChild(bewerkKnop);
         acties.appendChild(verwijder);
-
         kop.appendChild(acties);
+
         kaart.appendChild(kop);
 
         // DETAILGEDEELTE
@@ -960,9 +909,12 @@ function tonen() {
         regel("📍", "Concertzaal", item.zaal);
         regel("💶", "Prijs", prijsTonen(item.prijs));
 
-        // TICKETKNOP
+        // TICKETKNOP EN AFTELLER
 
         if (item.ticket && geldigeUrl(item.ticket)) {
+            const extra = document.createElement("div");
+            extra.className = "concert-extra";
+
             const ticketKnop = document.createElement("a");
             ticketKnop.className = "ticket-knop";
             ticketKnop.href = item.ticket;
@@ -970,7 +922,21 @@ function tonen() {
             ticketKnop.rel = "noopener noreferrer";
             ticketKnop.textContent = "🎟 Tickets kopen";
 
-            info.appendChild(ticketKnop);
+            extra.appendChild(ticketKnop);
+
+            // AFTELLER OP BASIS VAN DE DATUM VAN DIT CONCERT
+
+            const doel = datumAlsTijdstip(item.datum);
+
+            if (doel !== null) {
+                const afteller = document.createElement("div");
+                afteller.className = "afteller";
+                afteller.dataset.doel = String(doel);
+
+                extra.appendChild(afteller);
+            }
+
+            info.appendChild(extra);
         }
 
         details.appendChild(info);
@@ -998,6 +964,8 @@ function tonen() {
         kaart.appendChild(details);
         lijst.appendChild(kaart);
     });
+
+    updateAftellers();
 }
 
 
@@ -1018,6 +986,9 @@ function tonen() {
 laden();
 
 setInterval(laden, 30000);
+
+// Aftellers regelmatig vernieuwen
+setInterval(updateAftellers, 60000);
 
 </script>
 
