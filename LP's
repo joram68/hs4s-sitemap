@@ -29,6 +29,10 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 }
 .invoer[hidden]{display:none!important}
 .invoer h3{font-size:15px;margin:2px 0 5px;color:#333}
+.invoer h4{
+ font-size:13px;color:#444;margin:12px 0 3px;padding-top:9px;
+ border-top:1px solid #d5d5d5
+}
 .invoer input,.invoer select,.invoer textarea{
  width:100%;min-width:0;padding:8px 9px;border:1px solid #bbb;
  border-radius:4px;background:white;color:#333;font:12px Arial,sans-serif
@@ -133,6 +137,8 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 <div class="invoer" id="invoer" hidden>
 <h3 id="form-titel">🎵 Nieuwe LP toevoegen</h3>
 
+<h4>Album gegevens</h4>
+
 <label>Artiest of groep</label>
 <input id="artiest" placeholder="Naam artiest of groep">
 
@@ -150,10 +156,12 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 </div>
 
 <div class="twee-kolommen">
-<div><label>Gesigneerd?</label>
+<div>
+<label>Gesigneerd?</label>
 <select id="gesigneerd"><option value="Nee">Nee</option><option value="Ja">Ja</option></select>
 </div>
-<div><label>Kwaliteit</label>
+<div>
+<label>Kwaliteit</label>
 <div class="sterren-keuze">
 <button class="ster" type="button" data-ster="1">★</button>
 <button class="ster" type="button" data-ster="2">★</button>
@@ -163,21 +171,6 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 </div>
 </div>
 </div>
-
-<label>Extra's toegevoegd (stickers, inserts enz.)</label>
-<input id="extras" placeholder="Bijvoorbeeld: originele poster, stickers...">
-
-<label>Waar aangekocht?</label>
-<input id="aankoopplaats" placeholder="Winkel, beurs, online...">
-
-<label>Foto van albumhoes (URL)</label>
-<input id="foto" type="url" placeholder="https://...">
-
-<label>Extra foto's (één URL per regel)</label>
-<textarea id="extrafotos" placeholder="https://foto1.jpg&#10;https://foto2.jpg"></textarea>
-
-<label>Website artiest of groep</label>
-<input id="website" type="url" placeholder="https://...">
 
 <label>Barcode (EAN)</label>
 <div class="twee-kolommen">
@@ -190,6 +183,30 @@ button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 <p>Richt de camera op de barcode van je LP.</p>
 <button class="annuleer" type="button" id="scan-stop">Camera sluiten</button>
 </div>
+
+<h4>Foto's & gegevens</h4>
+
+<label>Foto van albumhoes (URL)</label>
+<input id="foto" type="url" placeholder="https://...">
+
+<label>Extra foto's (één URL per regel)</label>
+<textarea id="extrafotos" placeholder="https://foto1.jpg&#10;https://foto2.jpg"></textarea>
+
+<label>Website artiest of groep</label>
+<input id="website" type="url" placeholder="https://...">
+
+<label>Aankoopplaats</label>
+<input id="aankoopplaats" placeholder="Winkel, beurs, online...">
+
+<h4>Extras / opmerkingen</h4>
+
+<label>Gezien in concertzaal</label>
+<input id="gezien" placeholder="Naam concertzaal of festival">
+
+<label>Extras / opmerkingen</label>
+<textarea id="extras" placeholder="Bijvoorbeeld: originele poster, stickers, inserts, bijzonderheden..."></textarea>
+
+<h4>Tracklist</h4>
 
 <label>🎼 A-SIDE – Tracks</label>
 <textarea id="aside" placeholder="Eén track per regel.&#10;Formaat: Tracknaam | Spotify-link"></textarea>
@@ -282,7 +299,7 @@ document.querySelectorAll(".ster").forEach(b=>
 
 function leegFormulier(){
  [
- "artiest","titel","genre","uitgebracht","aankoopdatum","extras",
+ "artiest","titel","genre","uitgebracht","aankoopdatum","gezien","extras",
  "prijs","aankoopplaats","foto","extrafotos","website",
  "barcode","aside","bside"
  ].forEach(id=>$(id).value="");
@@ -305,7 +322,7 @@ function vullen(item){
  bewerkId=String(item.id);
 
  [
- "artiest","titel","genre","uitgebracht","aankoopdatum","extras",
+ "artiest","titel","genre","uitgebracht","aankoopdatum","gezien","extras",
  "prijs","aankoopplaats","foto","extrafotos","website",
  "barcode","aside","bside"
  ].forEach(id=>$(id).value=item[id]||"");
@@ -472,11 +489,12 @@ function tonen(){
       <div class="detail-regel">✍️ Gesigneerd: ${escapeHTML(item.gesigneerd||"Nee")}</div>
       <div class="detail-regel">⭐ Kwaliteit: ${sterren}/5</div>
       <div class="detail-regel">💶 Prijs: ${escapeHTML(prijsTonen(item.prijs))}</div>
-      <div class="detail-regel">📍 Aankoop: ${escapeHTML(item.aankoopplaats||"—")}</div>
-      ${item.extras?`<div class="detail-regel">🎁 Extra's: ${escapeHTML(item.extras)}</div>`:""}
-      ${item.barcode?`<div class="detail-regel">▦ Barcode: ${escapeHTML(item.barcode)}</div>`:""}
+      ${item.gezien?`<div class="detail-regel">🎤 Gezien in concertzaal: ${escapeHTML(item.gezien)}</div>`:""}
+      ${item.extras?`<div class="detail-regel">🎁 Extras / opmerkingen: ${escapeHTML(item.extras)}</div>`:""}
       ${item.website&&veiligUrl(item.website)?
        `<a class="albumknop" href="${escapeHTML(item.website)}" target="_blank" rel="noopener noreferrer">🌐 Website artiest</a>`:""}
+      ${item.aankoopplaats?`<div class="detail-regel">📍 Aankoopplaats: ${escapeHTML(item.aankoopplaats)}</div>`:""}
+      ${item.barcode?`<div class="detail-regel">▦ Barcode: ${escapeHTML(item.barcode)}</div>`:""}
      </div>
      ${fotos.length?`<img class="detail-foto hoofd-foto" src="${escapeHTML(fotos[0])}" alt="Albumhoes">`:""}
     </div>
@@ -591,6 +609,7 @@ async function opslaan(){
   uitgebracht:$("uitgebracht").value,
   aankoopdatum:$("aankoopdatum").value,
   gesigneerd:$("gesigneerd").value,
+  gezien:$("gezien").value.trim(),
   extras:$("extras").value.trim(),
   prijs:$("prijs").value,
   sterren:sterrenWaarde,
