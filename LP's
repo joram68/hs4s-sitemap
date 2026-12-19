@@ -1,750 +1,638 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#eeeeee">
+<meta name="theme-color" content="#f3f4f5">
 <title>HS4S – Mijn LP's</title>
 
-<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:0;background:transparent;color:inherit;font-family:Georgia,serif}
-.lp-box{width:100%;max-width:760px;padding:9px 12px}
-button{font-family:Arial,sans-serif;cursor:pointer;touch-action:manipulation}
-
-.hoofdknop,.bewaar,.annuleer,.scan-knop,.albumknop{
- background:#939393;color:white;border:0;border-radius:5px;
- padding:9px 12px;font-size:12px;font-weight:bold
+:root {
+  --bg:#f3f4f5;
+  --panel:#fff;
+  --line:#dedede;
+  --text:#252525;
+  --muted:#777;
+  --accent:#636363;
+  --radius:9px;
 }
-.hoofdknop{width:100%;text-align:left;margin-bottom:9px;font-size:13px}
-.hoofdknop:hover,.bewaar:hover,.scan-knop:hover,.albumknop:hover{background:#636363}
-.annuleer{background:#777}
 
-.invoer{
- background:#eeeeee;border:1px solid #d5d5d5;border-radius:8px;
- padding:10px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  padding:18px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
 }
-.invoer[hidden]{display:none!important}
-.invoer h3{font-size:15px;margin:2px 0 5px;color:#333}
-.invoer h4{
- font-size:13px;color:#444;margin:12px 0 3px;padding-top:9px;
- border-top:1px solid #d5d5d5
+
+.container {
+  max-width:1450px;
+  margin:auto;
 }
-.invoer input,.invoer select,.invoer textarea{
- width:100%;min-width:0;padding:8px 9px;border:1px solid #bbb;
- border-radius:4px;background:white;color:#333;font:12px Arial,sans-serif
+
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:18px;
 }
-.invoer input,.invoer select{min-height:33px}
-.invoer textarea{resize:vertical;min-height:55px}
-.invoer label{font:bold 11px Arial,sans-serif;color:#555;margin-top:3px}
-.twee-kolommen{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.form-knoppen{display:flex;gap:7px;margin-top:5px;flex-wrap:wrap}
-.bewaar:disabled{opacity:.5}
-.hulp{font:10px Arial,sans-serif;color:#777;line-height:1.5}
 
-.sterren-keuze{display:flex;gap:5px;align-items:center}
-.ster{border:0;background:transparent;padding:2px;color:#aaa;font-size:25px;line-height:1}
-.ster.actief{color:#d4a52c}
-
-.statistieken{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
-.stat{background:#eee;border:1px solid #ddd;border-radius:5px;padding:6px 9px;font:11px Arial,sans-serif;color:#555}
-.stat strong{color:#222}
-
-.zoekbalk{display:flex;gap:6px;margin:4px 0 10px}
-.zoekbalk input,.zoekbalk select{
- min-width:0;width:100%;padding:8px;border:1px solid #bbb;
- border-radius:5px;font:12px Arial,sans-serif;background:#fff
+h1 {
+  font-size:25px;
+  margin:0;
+  font-weight:600;
 }
-.zoekbalk select{max-width:125px}
 
-#lijst{display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
-.album{list-style:none;background:#eee;color:#222;border:1px solid #d5d5d5;border-radius:8px;padding:10px 11px}
-.album-kop{display:flex;align-items:center;gap:9px}
-.pijl{width:22px;height:28px;flex-shrink:0;border:0;background:transparent;color:#555;font-size:19px;transition:transform .2s}
-.pijl.open{transform:rotate(180deg)}
-.album-hoes{width:70px;height:70px;object-fit:cover;border-radius:4px;background:#ddd;flex-shrink:0;cursor:zoom-in}
-.album-titel{flex:1;min-width:0}
-.album-artiest{font-size:16px;font-weight:bold;overflow-wrap:anywhere}
-.album-naam{font:12px Arial,sans-serif;color:#444;margin-top:3px;overflow-wrap:anywhere}
-.album-meta{font:10px Arial,sans-serif;color:#777;margin-top:4px}
-.album-acties{display:flex;gap:5px;align-items:center;flex-shrink:0}
-.actie{border:0;background:transparent;color:#555;padding:3px;font-size:17px}
-.actie:hover{color:#111}
-
-.details{border-top:1px solid #d3d3d3;margin-top:9px;padding-top:10px}
-.details[hidden]{display:none!important}
-.detail-regel{font:12px/1.6 Arial,sans-serif;font-weight:bold;overflow-wrap:anywhere;margin-bottom:3px}
-.detail-foto{width:100%;max-width:150px;aspect-ratio:1;object-fit:cover;border-radius:5px;cursor:zoom-in}
-.detail-layout{display:flex;gap:12px;align-items:flex-start}
-.detail-info{flex:1;min-width:0}
-.albumknop{display:inline-block;text-decoration:none;margin-top:7px}
-.galerij{display:flex;gap:6px;overflow-x:auto;padding:8px 0 3px}
-.galerij img{width:55px;height:55px;object-fit:cover;border-radius:4px;cursor:zoom-in;flex-shrink:0;border:1px solid #ccc}
-
-.trackgroep{margin-top:10px;border-top:1px solid #d3d3d3}
-.track-toggle{width:100%;border:0;background:transparent;text-align:left;padding:9px 2px;color:#333;font:bold 12px Arial,sans-serif}
-.trackinhoud{padding:0 4px 7px}
-.trackinhoud[hidden]{display:none!important}
-.track{display:flex;align-items:center;gap:7px;padding:4px 0;font:12px Arial,sans-serif;border-bottom:1px solid #e0e0e0}
-.track a{color:#444;text-decoration:none;flex:1}
-.track a:hover{text-decoration:underline;color:#111}
-.track span{color:#888;font-size:11px}
-
-.scanner{background:#222;border-radius:6px;padding:8px;color:white}
-.scanner[hidden]{display:none!important}
-.scanner video{width:100%;max-height:230px;object-fit:contain}
-.scanner p{font:11px Arial,sans-serif}
-
-.fotovenster{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:15px}
-.fotovenster.open{display:flex}
-.foto-inhoud{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
-.foto-inhoud img{max-width:100%;max-height:85vh;object-fit:contain}
-.foto-sluiten,.foto-nav{position:absolute;border:0;background:rgba(255,255,255,.2);color:white;border-radius:50%;width:39px;height:39px;font-size:23px}
-.foto-sluiten{right:5px;top:5px}
-.foto-links{left:5px}
-.foto-rechts{right:5px}
-.foto-teller{position:absolute;bottom:10px;color:white;font:12px Arial,sans-serif}
-.leeg{font:12px Arial,sans-serif;color:#888;padding:12px 0}
-
-@media(max-width:500px){
- .lp-box{padding:7px 8px}
- .album{padding:9px}
- .album-hoes{width:62px;height:62px}
- .album-artiest{font-size:14px}
- .album-naam{font-size:11px}
- .actie{font-size:15px}
- .album-acties{gap:2px}
- .detail-layout{gap:8px}
- .detail-foto{max-width:105px}
- .twee-kolommen{gap:5px}
+button {
+  border:0;
+  border-radius:6px;
+  padding:10px 15px;
+  cursor:pointer;
+  background:#636363;
+  color:#fff;
+  font-size:14px;
 }
-@media(max-width:350px){
- .album-hoes{width:52px;height:52px}
- .album-artiest{font-size:13px}
- .album{padding:7px}
+
+button:hover { background:#444; }
+
+button.secondary {
+  background:#e6e6e6;
+  color:#333;
+}
+
+button.danger { background:#a43d3d; }
+
+.toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+input,select,textarea {
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:10px;
+  background:#fff;
+  color:#222;
+  font:inherit;
+}
+
+.toolbar input { flex:1; min-width:220px; }
+.toolbar select { width:auto; min-width:170px; }
+
+.album-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:16px;
+}
+
+.album {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+
+.cover {
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  background:#e7e7e7;
+  cursor:zoom-in;
+  display:block;
+}
+
+.album-content { padding:13px; }
+
+.album h2 {
+  font-size:18px;
+  margin:0 0 5px;
+}
+
+.album .title {
+  color:#666;
+  margin-bottom:9px;
+}
+
+.meta {
+  font-size:13px;
+  line-height:1.55;
+  color:#555;
+  overflow-wrap:anywhere;
+}
+
+.meta div { margin:3px 0; }
+
+.stars { color:#c18a00; letter-spacing:1px; }
+
+.album-actions {
+  display:flex;
+  gap:7px;
+  margin-top:12px;
+}
+
+.album-actions button {
+  flex:1;
+  padding:8px;
+  font-size:12px;
+}
+
+.entry-box {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:15px;
+  margin-bottom:14px;
+}
+
+.entry-box h3 {
+  font-size:16px;
+  margin:0 0 12px;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+
+.field label {
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:5px;
+}
+
+.field textarea { min-height:75px; resize:vertical; }
+
+.span-2 { grid-column:span 2; }
+.span-4 { grid-column:span 4; }
+
+.form-actions {
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+#editor { display:none; margin-bottom:20px; }
+
+#status {
+  color:#555;
+  font-size:13px;
+  margin:10px 0;
+}
+
+.empty {
+  color:#777;
+  padding:30px;
+  text-align:center;
+  background:#fff;
+  border-radius:8px;
+}
+
+.track {
+  white-space:pre-line;
+  margin-top:8px;
+  font-size:13px;
+}
+
+.track a { color:#555; }
+
+#lightbox {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:rgba(0,0,0,.9);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+#lightbox img {
+  max-width:95vw;
+  max-height:90vh;
+  object-fit:contain;
+}
+
+#lightbox button {
+  position:absolute;
+  top:15px;
+  right:15px;
+  font-size:22px;
+}
+
+@media(max-width:850px) {
+  .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .span-4 { grid-column:span 2; }
+}
+
+@media(max-width:520px) {
+  body { padding:10px; }
+  .form-grid { grid-template-columns:1fr; }
+  .span-2,.span-4 { grid-column:span 1; }
 }
 </style>
 </head>
 
 <body>
-<div class="lp-box">
+<div class="container">
 
-<button class="hoofdknop" id="formulier-openen" type="button">＋ LP toevoegen aan mijn collectie</button>
+<header>
+  <h1>HS4S – Mijn LP's</h1>
+  <button onclick="openNew()">＋ Album toevoegen</button>
+</header>
 
-<div class="invoer" id="invoer" hidden>
-<h3 id="form-titel">🎵 Nieuwe LP toevoegen</h3>
-
-<h4>Album gegevens</h4>
-
-<label>Artiest of groep</label>
-<input id="artiest" placeholder="Naam artiest of groep">
-
-<label>Albumtitel</label>
-<input id="titel" placeholder="Titel van het album">
-
-<div class="twee-kolommen">
-<div><label>Genre</label><input id="genre" placeholder="Rock, Jazz, Blues..."></div>
-<div><label>Uitgebracht (maand/jaar)</label><input id="uitgebracht" type="month"></div>
+<div class="toolbar">
+  <input id="search" placeholder="Zoek artiest of album..." oninput="renderAlbums()">
+  <select id="genreFilter" onchange="renderAlbums()">
+    <option value="">Alle genres</option>
+  </select>
+  <button class="secondary" onclick="loadAlbums()">Vernieuwen</button>
 </div>
 
-<div class="twee-kolommen">
-<div><label>Aankoopdatum</label><input id="aankoopdatum" type="month"></div>
-<div><label>Aankoopprijs (€)</label><input id="prijs" type="number" min="0" step="0.01" placeholder="0,00"></div>
+<div id="status">Albums laden...</div>
+
+<section id="editor" class="entry-box">
+  <h2 id="formTitle">Nieuw album</h2>
+
+  <form id="albumForm" onsubmit="saveAlbum(event)">
+    <input type="hidden" id="id">
+
+    <div class="form-grid">
+
+      <div class="entry-box span-4">
+        <h3>1. Albumgegevens</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Artiest / groep</label>
+            <input id="artiest" required>
+          </div>
+          <div class="field">
+            <label>Titel</label>
+            <input id="titel" required>
+          </div>
+          <div class="field">
+            <label>Genre</label>
+            <input id="genre">
+          </div>
+          <div class="field">
+            <label>Uitgebracht</label>
+            <input id="uitgebracht" placeholder="MM-JJJJ">
+          </div>
+          <div class="field">
+            <label>Aankoopdatum</label>
+            <input id="aankoopdatum" placeholder="MM-JJJJ">
+          </div>
+          <div class="field">
+            <label>Gesigneerd</label>
+            <select id="gesigneerd">
+              <option value="">Niet ingevuld</option>
+              <option value="Ja">Ja</option>
+              <option value="Nee">Nee</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Aankoopprijs (€)</label>
+            <input id="prijs" type="text">
+          </div>
+          <div class="field">
+            <label>Kwaliteit (1–5 sterren)</label>
+            <select id="sterren">
+              <option value="">Niet ingevuld</option>
+              <option value="1">★</option>
+              <option value="2">★★</option>
+              <option value="3">★★★</option>
+              <option value="4">★★★★</option>
+              <option value="5">★★★★★</option>
+            </select>
+          </div>
+          <div class="field span-4">
+            <label>Barcode / EAN</label>
+            <input id="barcode">
+          </div>
+        </div>
+      </div>
+
+      <div class="entry-box span-4">
+        <h3>2. Foto's & gegevens</h3>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label>Albumhoes – foto URL</label>
+            <input id="foto" placeholder="https://...">
+          </div>
+          <div class="field span-2">
+            <label>Extra foto's – URL's (één per regel)</label>
+            <textarea id="extrafotos"></textarea>
+          </div>
+          <div class="field span-2">
+            <label>Website artiest / groep</label>
+            <input id="website" placeholder="https://...">
+          </div>
+          <div class="field span-2">
+            <label>Aankoopplaats</label>
+            <input id="aankoopplaats">
+          </div>
+        </div>
+      </div>
+
+      <div class="entry-box span-4">
+        <h3>3. Tracklist</h3>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label>Kant A</label>
+            <textarea id="aside" placeholder="Nummers kant A"></textarea>
+          </div>
+          <div class="field span-2">
+            <label>Kant B</label>
+            <textarea id="bside" placeholder="Nummers kant B"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry-box span-4">
+        <h3>4. Gezien in concertzaal</h3>
+        <div class="field">
+          <textarea id="gezien" placeholder="Naam concertzaal, datum of evenement..."></textarea>
+        </div>
+      </div>
+
+      <div class="entry-box span-4">
+        <h3>5. Extra's / opmerkingen</h3>
+        <div class="field">
+          <textarea id="extras" placeholder="Extra informatie over dit album..."></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="secondary" onclick="closeEditor()">Annuleren</button>
+      <button type="submit">Opslaan</button>
+    </div>
+  </form>
+</section>
+
+<div id="albums" class="album-grid"></div>
 </div>
 
-<div class="twee-kolommen">
-<div>
-<label>Gesigneerd?</label>
-<select id="gesigneerd"><option value="Nee">Nee</option><option value="Ja">Ja</option></select>
-</div>
-<div>
-<label>Kwaliteit</label>
-<div class="sterren-keuze">
-<button class="ster" type="button" data-ster="1">★</button>
-<button class="ster" type="button" data-ster="2">★</button>
-<button class="ster" type="button" data-ster="3">★</button>
-<button class="ster" type="button" data-ster="4">★</button>
-<button class="ster" type="button" data-ster="5">★</button>
-</div>
-</div>
-</div>
-
-<label>Barcode (EAN)</label>
-<div class="twee-kolommen">
-<input id="barcode" placeholder="Barcode nummer">
-<button class="scan-knop" type="button" id="scan-openen">📷 Scan LP</button>
-</div>
-
-<div class="scanner" id="scanner" hidden>
-<video id="scanner-video" muted playsinline></video>
-<p>Richt de camera op de barcode van je LP.</p>
-<button class="annuleer" type="button" id="scan-stop">Camera sluiten</button>
-</div>
-
-<h4>Foto's & gegevens</h4>
-
-<label>Foto van albumhoes (URL)</label>
-<input id="foto" type="url" placeholder="https://...">
-
-<label>Extra foto's (één URL per regel)</label>
-<textarea id="extrafotos" placeholder="https://foto1.jpg&#10;https://foto2.jpg"></textarea>
-
-<label>Website artiest of groep</label>
-<input id="website" type="url" placeholder="https://...">
-
-<label>Aankoopplaats</label>
-<input id="aankoopplaats" placeholder="Winkel, beurs, online...">
-
-<h4>Extras / opmerkingen</h4>
-
-<label>Gezien in concertzaal</label>
-<input id="gezien" placeholder="Naam concertzaal of festival">
-
-<label>Extras / opmerkingen</label>
-<textarea id="extras" placeholder="Bijvoorbeeld: originele poster, stickers, inserts, bijzonderheden..."></textarea>
-
-<h4>Tracklist</h4>
-
-<label>🎼 A-SIDE – Tracks</label>
-<textarea id="aside" placeholder="Eén track per regel.&#10;Formaat: Tracknaam | Spotify-link"></textarea>
-<div class="hulp">Voorbeeld: Money | https://open.spotify.com/track/...</div>
-
-<label>🎼 B-SIDE – Tracks</label>
-<textarea id="bside" placeholder="Eén track per regel.&#10;Formaat: Tracknaam | Spotify-link"></textarea>
-
-<div class="form-knoppen">
-<button class="bewaar" id="bewaar" type="button">LP toevoegen</button>
-<button class="annuleer" id="annuleer" type="button">Annuleren</button>
-</div>
-<div class="hulp" id="melding"></div>
-</div>
-
-<div class="statistieken">
-<div class="stat">💿 LP's: <strong id="aantal">0</strong></div>
-<div class="stat">💶 Waarde: <strong id="waarde">€ 0,00</strong></div>
-</div>
-
-<div class="zoekbalk">
-<input id="zoeken" placeholder="🔎 Zoek artiest of album...">
-<select id="filter"><option value="">Alle genres</option></select>
-</div>
-
-<ul id="lijst"></ul>
-</div>
-
-<div class="fotovenster" id="fotovenster">
-<div class="foto-inhoud">
-<button class="foto-sluiten" id="foto-sluiten">×</button>
-<button class="foto-nav foto-links" id="foto-vorige">‹</button>
-<img id="grote-foto" alt="Albumfoto">
-<button class="foto-nav foto-rechts" id="foto-volgende">›</button>
-<div class="foto-teller" id="foto-teller"></div>
-</div>
+<div id="lightbox" onclick="closeLightbox()">
+  <button onclick="closeLightbox()">×</button>
+  <img id="lightboxImage" alt="Albumfoto">
 </div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbzXmYWdpWES2qbed-pU7-1f3keBGA0Qvnp9J_vD8u0HFqRoNXEvrhG3_s3BGwzKKTA/exec";
+const API = "https://script.google.com/macros/s/AKfycbzObxMT6jXZBvq18lWksnPeohqD_Cqwzum7_cVdul9PvlHDCnTLx9ct3ZPGqFNyPm3W/exec";
 
-let albums=[],bewerkId=null,bezig=false,laadNummer=0,sterrenWaarde=0;
-let scannerReader=null,fotosActueel=[],fotoIndex=0;
-const openAlbums=new Set();
-const $=id=>document.getElementById(id);
+const fields = [
+  "artiest","titel","genre","uitgebracht","aankoopdatum",
+  "gesigneerd","extras","prijs","sterren","aankoopplaats",
+  "foto","extrafotos","website","barcode","aside","bside","gezien"
+];
 
-function veiligUrl(url){
- if(!url)return false;
- try{return ["http:","https:"].includes(new URL(url).protocol)}
- catch(e){return false}
+let albums = [];
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
 }
 
-function escapeHTML(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function prijsTonen(v){
- const n=Number(String(v||"").replace(",","."));
- return Number.isFinite(n)?n.toLocaleString("nl-BE",{style:"currency",currency:"EUR"}):"€ 0,00";
-}
-
-function datumTonen(v){
- if(!v)return "—";
- const p=String(v).split("-");
- if(p.length===2){
-  return new Date(Number(p[0]),Number(p[1])-1,1)
-   .toLocaleDateString("nl-BE",{month:"long",year:"numeric"});
- }
- return v;
-}
-
-function formulierOpen(open){
- $("invoer").hidden=!open;
- $("formulier-openen").textContent=open?
- "− LP-formulier sluiten":"＋ LP toevoegen aan mijn collectie";
-}
-$("formulier-openen").addEventListener("click",()=>formulierOpen($("invoer").hidden));
-
-function sterrenInstellen(n){
- sterrenWaarde=Number(n)||0;
- document.querySelectorAll(".ster").forEach(b=>
-  b.classList.toggle("actief",Number(b.dataset.ster)<=sterrenWaarde)
- );
-}
-document.querySelectorAll(".ster").forEach(b=>
- b.addEventListener("click",()=>sterrenInstellen(b.dataset.ster))
-);
-
-function leegFormulier(){
- [
- "artiest","titel","genre","uitgebracht","aankoopdatum","gezien","extras",
- "prijs","aankoopplaats","foto","extrafotos","website",
- "barcode","aside","bside"
- ].forEach(id=>$(id).value="");
-
- $("gesigneerd").value="Nee";
- sterrenInstellen(0);
- bewerkId=null;
- $("form-titel").textContent="🎵 Nieuwe LP toevoegen";
- $("bewaar").textContent="LP toevoegen";
- $("melding").textContent="";
-}
-
-$("annuleer").addEventListener("click",()=>{
- leegFormulier();
- formulierOpen(false);
- stopScanner();
-});
-
-function vullen(item){
- bewerkId=String(item.id);
-
- [
- "artiest","titel","genre","uitgebracht","aankoopdatum","gezien","extras",
- "prijs","aankoopplaats","foto","extrafotos","website",
- "barcode","aside","bside"
- ].forEach(id=>$(id).value=item[id]||"");
-
- $("gesigneerd").value=item.gesigneerd||"Nee";
- sterrenInstellen(item.sterren);
- $("form-titel").textContent="✎ LP bewerken";
- $("bewaar").textContent="Wijzigingen opslaan";
- $("melding").textContent="";
- formulierOpen(true);
- $("artiest").focus();
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function tracksTonen(tekst){
- if(!tekst)return '<div class="hulp">Nog geen tracks toegevoegd.</div>';
-
- return tekst.split("\n").filter(x=>x.trim()).map((regel,i)=>{
-  const delen=regel.split("|");
-  const naam=delen[0].trim();
-  const url=(delen[1]||"").trim();
-
-  return `<div class="track">
-   <span>${i+1}.</span>
-   ${veiligUrl(url)?
-    `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHTML(naam)}</a>`:
-    `<span>${escapeHTML(naam)}</span>`}
-  </div>`;
- }).join("");
-}
-
-function trackGroep(naam,tekst,id){
- return `<div class="trackgroep">
- <button class="track-toggle" type="button" aria-expanded="false" data-track="${id}">
- ${naam} <span>＋</span></button>
- <div class="trackinhoud" id="${id}" hidden>${tracksTonen(tekst)}</div>
- </div>`;
-}
-
-function fotoLijst(item){
- const fotos=[];
- if(item.foto&&veiligUrl(item.foto))fotos.push(item.foto);
-
- String(item.extrafotos||"").split(/\n/).map(x=>x.trim())
- .filter(x=>veiligUrl(x))
- .forEach(x=>{if(!fotos.includes(x))fotos.push(x)});
-
- return fotos;
-}
-
-function fotovensterOpen(fotos,index){
- fotosActueel=fotos;
- fotoIndex=index;
- fotoTonen();
- $("fotovenster").classList.add("open");
-}
-
-function fotoTonen(){
- if(!fotosActueel.length)return;
- $("grote-foto").src=fotosActueel[fotoIndex];
- $("foto-teller").textContent=(fotoIndex+1)+" / "+fotosActueel.length;
- $("foto-vorige").style.display=fotosActueel.length>1?"block":"none";
- $("foto-volgende").style.display=fotosActueel.length>1?"block":"none";
-}
-
-function fotoSluiten(){
- $("fotovenster").classList.remove("open");
- $("grote-foto").src="";
-}
-
-$("foto-sluiten").onclick=fotoSluiten;
-$("foto-vorige").onclick=()=>{
- fotoIndex=(fotoIndex-1+fotosActueel.length)%fotosActueel.length;
- fotoTonen();
-};
-$("foto-volgende").onclick=()=>{
- fotoIndex=(fotoIndex+1)%fotosActueel.length;
- fotoTonen();
-};
-$("fotovenster").addEventListener("click",e=>{
- if(e.target===$("fotovenster"))fotoSluiten();
-});
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape")fotoSluiten();
- if(!$("fotovenster").classList.contains("open"))return;
- if(e.key==="ArrowRight")$("foto-volgende").click();
- if(e.key==="ArrowLeft")$("foto-vorige").click();
-});
-
-function tonen(){
- const lijst=$("lijst");
- lijst.innerHTML="";
-
- $("aantal").textContent=albums.length;
-
- const totaal=albums.reduce((s,a)=>
-  s+(Number(String(a.prijs||"").replace(",","."))||0),0
- );
- $("waarde").textContent=prijsTonen(totaal);
-
- const genres=[...new Set(albums.map(a=>a.genre).filter(Boolean))].sort();
- const huidig=$("filter").value;
-
- $("filter").innerHTML='<option value="">Alle genres</option>'+
- genres.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join("");
-
- $("filter").value=genres.includes(huidig)?huidig:"";
-
- const zoek=$("zoeken").value.toLowerCase();
- const genre=$("filter").value;
-
- const gefilterd=albums.filter(a=>
-  (a.artiest+" "+a.titel+" "+a.genre).toLowerCase().includes(zoek)&&
-  (!genre||a.genre===genre)
- );
-
- gefilterd.sort((a,b)=>
-  (a.artiest||"").localeCompare(b.artiest||"","nl")
- );
-
- if(!gefilterd.length){
-  const leeg=document.createElement("div");
-  leeg.className="leeg";
-  leeg.textContent=albums.length?
-   "Geen LP's gevonden.":"Je collectie is nog leeg. Voeg je eerste LP toe!";
-  lijst.appendChild(leeg);
-  return;
- }
-
- gefilterd.forEach(item=>{
-  const id=String(item.id);
-  const open=openAlbums.has(id);
-  const fotos=fotoLijst(item);
-  const sterren=Math.max(0,Math.min(5,Number(item.sterren)||0));
-
-  const kaart=document.createElement("li");
-  kaart.className="album";
-
-  kaart.innerHTML=`
-   <div class="album-kop">
-    <button class="pijl ${open?"open":""}" type="button" title="Details openen of sluiten">⌄</button>
-    ${fotos.length?
-     `<img class="album-hoes" src="${escapeHTML(fotos[0])}" alt="Albumhoes">`:
-     `<div class="album-hoes" style="display:grid;place-items:center">💿</div>`}
-    <div class="album-titel">
-     <div class="album-artiest">${escapeHTML(item.artiest||"Onbekende artiest")}</div>
-     <div class="album-naam">${escapeHTML(item.titel||"Naamloos album")}</div>
-     <div class="album-meta">${escapeHTML(item.genre||"Genre onbekend")} · ${escapeHTML(datumTonen(item.uitgebracht))}</div>
-     <div class="album-meta">${"★".repeat(sterren)}${"☆".repeat(5-sterren)}</div>
-    </div>
-    <div class="album-acties">
-     <button class="actie bewerk" type="button" title="LP bewerken">✎</button>
-     <button class="actie verwijder" type="button" title="LP verwijderen">🗑</button>
-    </div>
-   </div>
-
-   <div class="details" ${open?"":"hidden"}>
-    <div class="detail-layout">
-     <div class="detail-info">
-      <div class="detail-regel">💿 ${escapeHTML(item.artiest)} – ${escapeHTML(item.titel)}</div>
-      <div class="detail-regel">🎸 Genre: ${escapeHTML(item.genre||"—")}</div>
-      <div class="detail-regel">📅 Uitgebracht: ${escapeHTML(datumTonen(item.uitgebracht))}</div>
-      <div class="detail-regel">🛒 Aangekocht: ${escapeHTML(datumTonen(item.aankoopdatum))}</div>
-      <div class="detail-regel">✍️ Gesigneerd: ${escapeHTML(item.gesigneerd||"Nee")}</div>
-      <div class="detail-regel">⭐ Kwaliteit: ${sterren}/5</div>
-      <div class="detail-regel">💶 Prijs: ${escapeHTML(prijsTonen(item.prijs))}</div>
-      ${item.gezien?`<div class="detail-regel">🎤 Gezien in concertzaal: ${escapeHTML(item.gezien)}</div>`:""}
-      ${item.extras?`<div class="detail-regel">🎁 Extras / opmerkingen: ${escapeHTML(item.extras)}</div>`:""}
-      ${item.website&&veiligUrl(item.website)?
-       `<a class="albumknop" href="${escapeHTML(item.website)}" target="_blank" rel="noopener noreferrer">🌐 Website artiest</a>`:""}
-      ${item.aankoopplaats?`<div class="detail-regel">📍 Aankoopplaats: ${escapeHTML(item.aankoopplaats)}</div>`:""}
-      ${item.barcode?`<div class="detail-regel">▦ Barcode: ${escapeHTML(item.barcode)}</div>`:""}
-     </div>
-     ${fotos.length?`<img class="detail-foto hoofd-foto" src="${escapeHTML(fotos[0])}" alt="Albumhoes">`:""}
-    </div>
-
-    ${fotos.length>1?
-     `<div class="galerij">${fotos.map((f,i)=>
-      `<img src="${escapeHTML(f)}" data-foto="${i}" alt="Albumfoto ${i+1}">`
-     ).join("")}</div>`:""}
-
-    ${trackGroep("🎼 A-SIDE",item.aside,"a-"+id)}
-    ${trackGroep("🎼 B-SIDE",item.bside,"b-"+id)}
-   </div>`;
-
-  kaart.querySelector(".pijl").addEventListener("click",()=>{
-   if(openAlbums.has(id))openAlbums.delete(id);
-   else openAlbums.add(id);
-   tonen();
-  });
-
-  kaart.querySelector(".bewerk").addEventListener("click",()=>vullen(item));
-
-  kaart.querySelector(".verwijder").addEventListener("click",()=>{
-   if(confirm("Wil je deze LP definitief verwijderen?"))wissen(id);
-  });
-
-  kaart.querySelectorAll(".album-hoes,.hoofd-foto").forEach(img=>{
-   if(fotos.length)img.addEventListener("click",()=>fotovensterOpen(fotos,0));
-  });
-
-  kaart.querySelectorAll(".galerij img").forEach(img=>{
-   img.addEventListener("click",()=>fotovensterOpen(fotos,Number(img.dataset.foto)));
-  });
-
-  kaart.querySelectorAll(".track-toggle").forEach(btn=>{
-   btn.addEventListener("click",()=>{
-    const inhoud=$(btn.dataset.track);
-    inhoud.hidden=!inhoud.hidden;
-    btn.setAttribute("aria-expanded",String(!inhoud.hidden));
-    btn.querySelector("span").textContent=inhoud.hidden?"＋":"−";
-   });
-  });
-
-  lijst.appendChild(kaart);
- });
-}
-
-$("zoeken").addEventListener("input",tonen);
-$("filter").addEventListener("change",tonen);
-
-/* GEGEVENS OPHALEN */
-
-function laden(){
- if(bezig)return;
-
- const callback="hs4sLP_"+Date.now()+"_"+(++laadNummer);
- const script=document.createElement("script");
- let klaar=false;
-
- const timeout=setTimeout(afronden,15000);
-
- function afronden(){
-  if(klaar)return;
-  klaar=true;
-  clearTimeout(timeout);
-  delete window[callback];
-  script.remove();
- }
-
- window[callback]=data=>{
-  albums=Array.isArray(data)?data:[];
-  tonen();
-  afronden();
- };
-
- script.onerror=afronden;
- script.src=API+"?callback="+callback+"&_="+Date.now();
- document.body.appendChild(script);
-}
-
-/* TOEVOEGEN EN BEWERKEN */
-
-$("bewaar").addEventListener("click",opslaan);
-
-async function opslaan(){
- if(bezig)return;
-
- if(!$("artiest").value.trim()||!$("titel").value.trim()){
-  alert("Vul minstens artiest en albumtitel in.");
-  return;
- }
-
- for(const id of ["foto","website"]){
-  const value=$(id).value.trim();
-  if(value&&!veiligUrl(value)){
-   alert("Controleer de URL bij "+id+".");
-   $(id).focus();
-   return;
-  }
- }
-
- if($("prijs").value!==""&&Number($("prijs").value)<0){
-  alert("De prijs mag niet negatief zijn.");
-  $("prijs").focus();
-  return;
- }
-
- const params={
-  action:bewerkId?"update":"add",
-  artiest:$("artiest").value.trim(),
-  titel:$("titel").value.trim(),
-  genre:$("genre").value.trim(),
-  uitgebracht:$("uitgebracht").value,
-  aankoopdatum:$("aankoopdatum").value,
-  gesigneerd:$("gesigneerd").value,
-  gezien:$("gezien").value.trim(),
-  extras:$("extras").value.trim(),
-  prijs:$("prijs").value,
-  sterren:sterrenWaarde,
-  aankoopplaats:$("aankoopplaats").value.trim(),
-  foto:$("foto").value.trim(),
-  extrafotos:$("extrafotos").value.trim(),
-  website:$("website").value.trim(),
-  barcode:$("barcode").value.trim(),
-  aside:$("aside").value.trim(),
-  bside:$("bside").value.trim()
- };
-
- if(bewerkId)params.id=bewerkId;
-
- bezig=true;
- $("bewaar").disabled=true;
- $("melding").textContent="Bezig met opslaan...";
-
- try{
-  await fetch(API,{
-   method:"POST",
-   mode:"no-cors",
-   body:new URLSearchParams(params)
-  });
-
-  await new Promise(r=>setTimeout(r,1500));
-  leegFormulier();
-  formulierOpen(false);
-
- }catch(e){
-  $("melding").textContent="Er is een fout opgetreden. Probeer opnieuw.";
- }finally{
-  bezig=false;
-  $("bewaar").disabled=false;
-  laden();
- }
-}
-
-/* VERWIJDEREN */
-
-function wissen(id){
- if(bezig)return;
-
- bezig=true;
-
- const callback="hs4sLPDelete_"+Date.now()+"_"+(++laadNummer);
- const script=document.createElement("script");
- let klaar=false;
-
- const timeout=setTimeout(()=>afronden(false),15000);
-
- function afronden(ok){
-  if(klaar)return;
-  klaar=true;
-  clearTimeout(timeout);
-  delete window[callback];
-  script.remove();
-  bezig=false;
-
-  if(ok){
-   openAlbums.delete(id);
-   laden();
-  }else{
-   alert("Verwijderen is niet bevestigd. Probeer opnieuw.");
-  }
- }
-
- window[callback]=result=>afronden(result&&result.ok===true);
- script.onerror=()=>afronden(false);
-
- script.src=API+
-  "?action=delete&id="+encodeURIComponent(id)+
-  "&callback="+callback+"&_="+Date.now();
-
- document.body.appendChild(script);
-}
-
-/* BARCODE SCANNER */
-
-$("scan-openen").addEventListener("click",startScanner);
-$("scan-stop").addEventListener("click",stopScanner);
-
-async function startScanner(){
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  alert("Camera niet beschikbaar. Open de pagina via HTTPS en geef cameratoegang.");
-  return;
- }
-
- if(typeof ZXing==="undefined"){
-  alert("De scannerbibliotheek kon niet geladen worden.");
-  return;
- }
-
- $("scanner").hidden=false;
-
- try{
-  scannerReader=new ZXing.BrowserMultiFormatReader();
-
-  const devices=await scannerReader.listVideoInputDevices();
-  if(!devices.length)throw new Error("Geen camera gevonden");
-
-  const camera=devices.find(d=>/back|rear|environment/i.test(d.label))||devices[devices.length-1];
-
-  scannerReader.decodeFromVideoDevice(
-   camera.deviceId,
-   $("scanner-video"),
-   result=>{
-    if(result){
-     $("barcode").value=result.getText();
-     stopScanner();
-     $("melding").textContent="Barcode gelezen. Controleer het nummer.";
+function jsonp(url) {
+  return new Promise((resolve,reject) => {
+    const callback = "hs4sCallback_" + Date.now() + "_" + Math.floor(Math.random()*10000);
+    const script = document.createElement("script");
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("De verbinding met Google Apps Script reageert niet."));
+    },15000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callback];
+      script.remove();
     }
-   }
-  );
 
- }catch(e){
-  alert("Camera kon niet gestart worden. Controleer de cameratoegang.");
-  stopScanner();
- }
+    window[callback] = data => {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Google Apps Script kon niet worden bereikt."));
+    };
+
+    script.src = url + (url.includes("?") ? "&" : "?") +
+      "callback=" + callback + "&_=" + Date.now();
+
+    document.body.appendChild(script);
+  });
 }
 
-function stopScanner(){
- if(scannerReader){
-  try{scannerReader.reset()}catch(e){}
-  scannerReader=null;
- }
- $("scanner").hidden=true;
- $("scanner-video").srcObject=null;
+async function loadAlbums() {
+  document.getElementById("status").textContent = "Albums laden...";
+
+  try {
+    const data = await jsonp(API + "?action=list");
+
+    if (!Array.isArray(data)) {
+      throw new Error("De ontvangen albumgegevens zijn ongeldig.");
+    }
+
+    albums = data;
+    updateGenres();
+    renderAlbums();
+    document.getElementById("status").textContent =
+      albums.length + " album(s) geladen.";
+  } catch(error) {
+    document.getElementById("status").textContent = error.message;
+    document.getElementById("albums").innerHTML =
+      '<div class="empty">Albums konden niet geladen worden. Controleer de Google Apps Script-toegang.</div>';
+  }
 }
 
-/* START */
+function updateGenres() {
+  const select = document.getElementById("genreFilter");
+  const current = select.value;
+  const genres = [...new Set(
+    albums.map(a => String(a.genre || "").trim()).filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b));
 
-laden();
-setInterval(laden,30000);
+  select.innerHTML = '<option value="">Alle genres</option>' +
+    genres.map(g => `<option value="${safe(g)}">${safe(g)}</option>`).join("");
 
+  select.value = current;
+}
+
+function renderAlbums() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const genre = document.getElementById("genreFilter").value;
+
+  const filtered = albums.filter(a => {
+    const matchText =
+      (String(a.artiest || "") + " " + String(a.titel || "")).toLowerCase().includes(query);
+    const matchGenre = !genre || a.genre === genre;
+    return matchText && matchGenre;
+  });
+
+  const root = document.getElementById("albums");
+
+  if (!filtered.length) {
+    root.innerHTML = '<div class="empty">Geen albums gevonden.</div>';
+    return;
+  }
+
+  root.innerHTML = filtered.map(a => {
+    const stars = Math.max(0,Math.min(5,parseInt(a.sterren,10) || 0));
+    const starText = stars ? "★".repeat(stars) : "";
+
+    return `
+      <article class="album">
+        ${a.foto
+          ? `<img class="cover" src="${safe(a.foto)}" alt="Albumhoes" onclick="showLightbox('${encodeURIComponent(a.foto)}')" onerror="this.style.display='none'">`
+          : `<div class="cover"></div>`
+        }
+        <div class="album-content">
+          <h2>${safe(a.artiest)}</h2>
+          <div class="title">${safe(a.titel)}</div>
+          <div class="meta">
+            ${a.genre ? `<div>🎵 ${safe(a.genre)}</div>` : ""}
+            ${a.uitgebracht ? `<div>📅 Uitgebracht: ${safe(a.uitgebracht)}</div>` : ""}
+            ${a.aankoopdatum ? `<div>🛒 Aangekocht: ${safe(a.aankoopdatum)}</div>` : ""}
+            ${a.prijs ? `<div>💶 ${safe(a.prijs)}</div>` : ""}
+            ${a.gesigneerd ? `<div>✍️ Gesigneerd: ${safe(a.gesigneerd)}</div>` : ""}
+            ${a.aankoopplaats ? `<div>📍 Aankoopplaats: ${safe(a.aankoopplaats)}</div>` : ""}
+            ${a.gezien ? `<div>🎤 Gezien in concertzaal: ${safe(a.gezien)}</div>` : ""}
+            ${a.extras ? `<div>📝 ${safe(a.extras)}</div>` : ""}
+            ${starText ? `<div class="stars">${starText}</div>` : ""}
+            ${a.barcode ? `<div>EAN: ${safe(a.barcode)}</div>` : ""}
+            ${a.website ? `<div><a href="${safe(a.website)}" target="_blank" rel="noopener">Website artiest</a></div>` : ""}
+            ${a.aside ? `<div class="track"><b>Kant A</b><br>${safe(a.aside)}</div>` : ""}
+            ${a.bside ? `<div class="track"><b>Kant B</b><br>${safe(a.bside)}</div>` : ""}
+          </div>
+          <div class="album-actions">
+            <button onclick="editAlbum('${safe(a.id)}')">Bewerken</button>
+            <button class="danger" onclick="deleteAlbum('${safe(a.id)}')">Verwijderen</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function openNew() {
+  document.getElementById("albumForm").reset();
+  document.getElementById("id").value = "";
+  document.getElementById("formTitle").textContent = "Nieuw album";
+  document.getElementById("editor").style.display = "block";
+  document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function closeEditor() {
+  document.getElementById("editor").style.display = "none";
+}
+
+function editAlbum(id) {
+  const album = albums.find(a => String(a.id) === String(id));
+  if (!album) return alert("Album niet gevonden.");
+
+  document.getElementById("id").value = album.id || "";
+
+  fields.forEach(key => {
+    const el = document.getElementById(key);
+    if (el) el.value = album[key] || "";
+  });
+
+  document.getElementById("formTitle").textContent = "Album bewerken";
+  document.getElementById("editor").style.display = "block";
+  document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+async function saveAlbum(event) {
+  event.preventDefault();
+
+  const id = document.getElementById("id").value;
+  const params = new URLSearchParams();
+  params.set("action",id ? "update" : "add");
+
+  if (id) params.set("id",id);
+
+  fields.forEach(key => {
+    params.set(key,document.getElementById(key).value || "");
+  });
+
+  const button = document.querySelector('#albumForm button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "Opslaan...";
+
+  try {
+    await fetch(API,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+      body:params.toString()
+    });
+
+    document.getElementById("status").textContent =
+      "Opslagverzoek verzonden. De lijst wordt vernieuwd...";
+    closeEditor();
+
+    setTimeout(loadAlbums,1800);
+  } catch(error) {
+    alert("Opslaan is niet gelukt: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Opslaan";
+  }
+}
+
+async function deleteAlbum(id) {
+  if (!confirm("Wil je dit album echt verwijderen?")) return;
+
+  const params = new URLSearchParams();
+  params.set("action","delete");
+  params.set("id",id);
+
+  try {
+    await fetch(API,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+      body:params.toString()
+    });
+
+    document.getElementById("status").textContent =
+      "Verwijderverzoek verzonden. De lijst wordt vernieuwd...";
+    setTimeout(loadAlbums,1800);
+  } catch(error) {
+    alert("Verwijderen is niet gelukt: " + error.message);
+  }
+}
+
+function showLightbox(encoded) {
+  document.getElementById("lightboxImage").src = decodeURIComponent(encoded);
+  document.getElementById("lightbox").style.display = "flex";
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox").style.display = "none";
+  document.getElementById("lightboxImage").src = "";
+}
+
+loadAlbums();
 </script>
 </body>
 </html>
