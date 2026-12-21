@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -19,32 +19,8 @@ body {
 
 .muziek-box {
     width: 100%;
-    max-width: 1000px;
-    min-width: 0;
-    margin-left: auto;
-    margin-right: auto;
+    max-width: 700px;
     padding: 10px 15px;
-    overflow: hidden;
-}
-
-/* Zorg dat concertkaders nooit buiten de hoofdcontainer komen */
-#lijst,
-.concert {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-}
-
-.concert {
-    overflow: hidden;
-}
-
-.concert-kop,
-.concert-details,
-.concert-info,
-.concert-extra {
-    min-width: 0;
-    max-width: 100%;
 }
 
 /* KNOP CONCERT TOEVOEGEN */
@@ -287,9 +263,7 @@ input {
     border-radius: 5px;
     display: inline-block;
     text-align: center;
-    white-space: normal;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
 }
 
 /* FOTO */
@@ -342,6 +316,60 @@ input {
     .actie-knop { font-size: 14px; }
     .kop-acties { gap: 2px; }
 }
+
+/* CORRECTIE BREEDTE: CONCERTKADERS BLIJVEN BINNEN DE HOOFDBOX */
+
+.muziek-box {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+#formulier-openen,
+#invoer-formulier,
+#lijst {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+#lijst {
+    overflow-x: hidden;
+    align-items: stretch;
+}
+
+#lijst > .concert {
+    display: block;
+    flex: 0 1 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-left: 0;
+    margin-right: 0;
+    overflow: hidden;
+}
+
+.concert-kop,
+.concert-details,
+.concert-info,
+.concert-titel {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.groepnaam,
+.concert-regel {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
 </style>
 </head>
 
