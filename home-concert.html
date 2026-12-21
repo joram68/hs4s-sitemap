@@ -12,7 +12,8 @@
     box-sizing: border-box;
 }
 
-body {
+html, body {
+    width: 100%;
     margin: 0;
     padding: 0;
     background: transparent;
@@ -20,50 +21,57 @@ body {
     color: #222;
 }
 
+body {
+    container-type: inline-size;
+}
+
 .concert-container {
     width: 100%;
     max-width: 700px;
     margin: 0 auto;
-    padding: 5px;
+    padding: clamp(2px, 0.8cqw, 5px);
 }
 
 .concert-kaart {
+    width: 100%;
     background: #eeeeee;
     border: 1px solid #d5d5d5;
-    border-radius: 8px;
-    padding: 14px 16px;
+    border-radius: clamp(5px, 1.2cqw, 8px);
+    padding: clamp(8px, 2.2cqw, 16px);
 }
 
 .kop {
     font-family: Georgia, serif;
-    font-size: 17px;
+    font-size: clamp(13px, 2.5cqw, 17px);
     font-weight: bold;
-    margin-bottom: 12px;
+    margin-bottom: clamp(7px, 1.7cqw, 12px);
 }
 
 .concert-inhoud {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: clamp(7px, 2.2cqw, 16px);
+    width: 100%;
 }
 
 .concert-info {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
 }
 
 .groepnaam {
     font-family: Georgia, serif;
-    font-size: 20px;
+    font-size: clamp(15px, 3cqw, 20px);
     font-weight: bold;
-    margin-bottom: 8px;
+    margin-bottom: clamp(5px, 1.2cqw, 8px);
     overflow-wrap: anywhere;
+    line-height: 1.2;
 }
 
 .regel {
     font-family: Arial, sans-serif;
-    font-size: 13px;
+    font-size: clamp(10px, 1.9cqw, 13px);
     font-weight: bold;
     line-height: 1.7;
     overflow-wrap: anywhere;
@@ -73,21 +81,22 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-top: 11px;
+    gap: clamp(5px, 1.2cqw, 8px);
+    margin-top: clamp(7px, 1.6cqw, 11px);
 }
 
 .ticket-knop {
     display: inline-block;
-    padding: 8px 13px;
+    padding: clamp(6px, 1.2cqw, 8px) clamp(8px, 1.9cqw, 13px);
     background: #939393;
     color: white;
     text-decoration: none;
     border-radius: 5px;
     font-family: Arial, sans-serif;
-    font-size: 12px;
+    font-size: clamp(10px, 1.75cqw, 12px);
     font-weight: bold;
     white-space: nowrap;
+    transition: background 0.2s ease;
 }
 
 .ticket-knop:hover {
@@ -97,8 +106,8 @@ body {
 .afteller {
     font-family: Arial, sans-serif;
     font-weight: bold;
-    font-size: 12px;
-    padding: 8px 12px;
+    font-size: clamp(10px, 1.75cqw, 12px);
+    padding: clamp(6px, 1.2cqw, 8px) clamp(8px, 1.8cqw, 12px);
     background: #D4D4D4;
     color: #509962;
     border-radius: 8px;
@@ -107,64 +116,71 @@ body {
 }
 
 .foto-container {
-    width: 115px;
-    flex-shrink: 0;
+    width: clamp(65px, 16.5cqw, 115px);
+    flex: 0 0 clamp(65px, 16.5cqw, 115px);
 }
 
 .concert-foto {
     display: block;
-    width: 115px;
-    height: 115px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: clamp(5px, 1.2cqw, 8px);
     background: #ddd;
 }
 
 .melding {
     font-family: Arial, sans-serif;
-    font-size: 13px;
+    font-size: clamp(11px, 1.9cqw, 13px);
     color: #777;
     padding: 12px 4px;
 }
 
-@media (max-width: 500px) {
-    .concert-kaart {
-        padding: 11px;
-    }
+/* KLEINE BOXEN */
 
-    .kop {
-        font-size: 15px;
-    }
+@container (max-width: 320px) {
 
-    .groepnaam {
-        font-size: 17px;
-    }
-
-    .regel {
-        font-size: 12px;
+    .concert-inhoud {
+        gap: 7px;
     }
 
     .foto-container {
-        width: 85px;
+        width: 65px;
+        flex-basis: 65px;
+    }
+
+    .extra {
+        gap: 5px;
+    }
+
+    .afteller,
+    .ticket-knop {
+        white-space: normal;
+    }
+}
+
+/* ZEER SMALLE BOXEN */
+
+@container (max-width: 230px) {
+
+    .concert-inhoud {
+        flex-wrap: wrap;
+    }
+
+    .concert-info {
+        flex-basis: 100%;
+    }
+
+    .foto-container {
+        width: 100%;
+        flex-basis: 100%;
     }
 
     .concert-foto {
-        width: 85px;
-        height: 85px;
-    }
-
-    .ticket-knop {
-        font-size: 11px;
-        padding: 7px 9px;
-    }
-
-    .afteller {
-        font-size: 11px;
-        padding: 7px 9px;
-    }
-
-    .concert-inhoud {
-        gap: 10px;
+        width: min(100%, 115px);
+        height: auto;
+        aspect-ratio: 1 / 1;
     }
 }
 </style>
@@ -193,7 +209,6 @@ function datumVoorInput(value) {
         return "";
     }
 
-    // Google Sheets kan soms een datum als getal doorgeven
     if (typeof value === "number" && value > 10000) {
         const datum = new Date(Date.UTC(1899, 11, 30) + value * 86400000);
 
@@ -204,7 +219,6 @@ function datumVoorInput(value) {
 
     const tekst = String(value).trim();
 
-    // Formaat dd-mm-jjjj
     let m = tekst.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
 
     if (m) {
@@ -213,7 +227,6 @@ function datumVoorInput(value) {
             m[1].padStart(2, "0");
     }
 
-    // Formaat dd/mm/jjjj
     m = tekst.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
 
     if (m) {
@@ -222,14 +235,12 @@ function datumVoorInput(value) {
             m[1].padStart(2, "0");
     }
 
-    // Formaat jjjj-mm-dd
     m = tekst.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
     if (m) {
         return m[1] + "-" + m[2] + "-" + m[3];
     }
 
-    // Andere datumformaten
     const d = new Date(tekst);
 
     if (!isNaN(d.getTime())) {
@@ -333,7 +344,6 @@ function eerstvolgendeConcert(data) {
     return data
         .filter(item => {
             const datum = datumAlsTijdstip(item.datum);
-
             return datum !== null && datum >= vandaag;
         })
         .sort((a, b) => {
@@ -372,6 +382,7 @@ function tonenConcert(item) {
     const container = document.getElementById("concert-melding");
 
     if (!item) {
+        huidigConcert = null;
         container.className = "melding";
         container.textContent =
             "Er zijn momenteel geen toekomstige concerten gepland.";
