@@ -21,37 +21,35 @@ html, body {
     color: #222;
 }
 
-body {
-    container-type: inline-size;
-}
-
 .concert-container {
     width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: clamp(2px, 0.8cqw, 5px);
+    max-width: none;
+    margin: 0;
+    padding: 5px;
+    container-type: inline-size;
 }
 
 .concert-kaart {
     width: 100%;
+    max-width: none;
     background: #eeeeee;
     border: 1px solid #d5d5d5;
-    border-radius: clamp(5px, 1.2cqw, 8px);
-    padding: clamp(8px, 2.2cqw, 16px);
+    border-radius: 8px;
+    padding: clamp(10px, 1.8cqw, 18px);
 }
 
 .kop {
     font-family: Georgia, serif;
-    font-size: clamp(13px, 2.5cqw, 17px);
+    font-size: clamp(14px, 1.8cqw, 21px);
     font-weight: bold;
-    margin-bottom: clamp(7px, 1.7cqw, 12px);
+    margin-bottom: clamp(8px, 1.5cqw, 14px);
 }
 
 .concert-inhoud {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: clamp(7px, 2.2cqw, 16px);
+    gap: clamp(10px, 2cqw, 22px);
     width: 100%;
 }
 
@@ -62,16 +60,16 @@ body {
 
 .groepnaam {
     font-family: Georgia, serif;
-    font-size: clamp(15px, 3cqw, 20px);
+    font-size: clamp(16px, 2.4cqw, 27px);
     font-weight: bold;
-    margin-bottom: clamp(5px, 1.2cqw, 8px);
+    margin-bottom: clamp(5px, 1cqw, 10px);
     overflow-wrap: anywhere;
     line-height: 1.2;
 }
 
 .regel {
     font-family: Arial, sans-serif;
-    font-size: clamp(10px, 1.9cqw, 13px);
+    font-size: clamp(11px, 1.5cqw, 17px);
     font-weight: bold;
     line-height: 1.7;
     overflow-wrap: anywhere;
@@ -81,19 +79,19 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: clamp(5px, 1.2cqw, 8px);
-    margin-top: clamp(7px, 1.6cqw, 11px);
+    gap: clamp(6px, 1.2cqw, 12px);
+    margin-top: clamp(8px, 1.5cqw, 14px);
 }
 
 .ticket-knop {
     display: inline-block;
-    padding: clamp(6px, 1.2cqw, 8px) clamp(8px, 1.9cqw, 13px);
+    padding: clamp(7px, 1.1cqw, 11px) clamp(10px, 1.7cqw, 17px);
     background: #939393;
     color: white;
     text-decoration: none;
     border-radius: 5px;
     font-family: Arial, sans-serif;
-    font-size: clamp(10px, 1.75cqw, 12px);
+    font-size: clamp(11px, 1.35cqw, 15px);
     font-weight: bold;
     white-space: nowrap;
     transition: background 0.2s ease;
@@ -106,8 +104,8 @@ body {
 .afteller {
     font-family: Arial, sans-serif;
     font-weight: bold;
-    font-size: clamp(10px, 1.75cqw, 12px);
-    padding: clamp(6px, 1.2cqw, 8px) clamp(8px, 1.8cqw, 12px);
+    font-size: clamp(11px, 1.35cqw, 15px);
+    padding: clamp(7px, 1.1cqw, 11px) clamp(10px, 1.6cqw, 16px);
     background: #D4D4D4;
     color: #509962;
     border-radius: 8px;
@@ -116,51 +114,47 @@ body {
 }
 
 .foto-container {
-    width: clamp(65px, 16.5cqw, 115px);
-    flex: 0 0 clamp(65px, 16.5cqw, 115px);
+    width: clamp(75px, 17cqw, 190px);
+    flex: 0 0 clamp(75px, 17cqw, 190px);
 }
 
 .concert-foto {
     display: block;
     width: 100%;
-    aspect-ratio: 1 / 1;
     height: auto;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: clamp(5px, 1.2cqw, 8px);
+    border-radius: 8px;
     background: #ddd;
 }
 
 .melding {
+    width: 100%;
     font-family: Arial, sans-serif;
-    font-size: clamp(11px, 1.9cqw, 13px);
+    font-size: clamp(12px, 1.5cqw, 16px);
     color: #777;
     padding: 12px 4px;
 }
 
-/* KLEINE BOXEN */
+/* SMALLERE INSITUITSCHERMEN */
 
-@container (max-width: 320px) {
+@container (max-width: 400px) {
 
     .concert-inhoud {
-        gap: 7px;
+        gap: 9px;
     }
 
     .foto-container {
-        width: 65px;
-        flex-basis: 65px;
+        width: clamp(65px, 19cqw, 90px);
+        flex-basis: clamp(65px, 19cqw, 90px);
     }
 
     .extra {
-        gap: 5px;
-    }
-
-    .afteller,
-    .ticket-knop {
-        white-space: normal;
+        gap: 6px;
     }
 }
 
-/* ZEER SMALLE BOXEN */
+/* ZEER SMALLE INSITUITSCHERMEN */
 
 @container (max-width: 230px) {
 
@@ -179,8 +173,6 @@ body {
 
     .concert-foto {
         width: min(100%, 115px);
-        height: auto;
-        aspect-ratio: 1 / 1;
     }
 }
 </style>
@@ -195,6 +187,7 @@ body {
 </div>
 
 <script>
+
 const API = "https://script.google.com/macros/s/AKfycbxEg71TjwaB78_WwaHzcxMpc_4PLC5Z6rGa16xSrnSXEEkUDtTLbA9Z8PcaI9ixq9D9Pw/exec";
 
 let nummer = 0;
@@ -205,12 +198,16 @@ let huidigConcert = null;
 // DATUM HERKENNEN EN OMZETTEN
 
 function datumVoorInput(value) {
+
     if (value === null || value === undefined || value === "") {
         return "";
     }
 
     if (typeof value === "number" && value > 10000) {
-        const datum = new Date(Date.UTC(1899, 11, 30) + value * 86400000);
+
+        const datum = new Date(
+            Date.UTC(1899, 11, 30) + value * 86400000
+        );
 
         return datum.getUTCFullYear() + "-" +
             String(datum.getUTCMonth() + 1).padStart(2, "0") + "-" +
@@ -244,6 +241,7 @@ function datumVoorInput(value) {
     const d = new Date(tekst);
 
     if (!isNaN(d.getTime())) {
+
         return d.getFullYear() + "-" +
             String(d.getMonth() + 1).padStart(2, "0") + "-" +
             String(d.getDate()).padStart(2, "0");
@@ -256,6 +254,7 @@ function datumVoorInput(value) {
 // DATUM ALS LOKALE MIDDERNACHT
 
 function datumAlsTijdstip(value) {
+
     const iso = datumVoorInput(value);
 
     if (!iso) return null;
@@ -273,6 +272,7 @@ function datumAlsTijdstip(value) {
 // DATUM WEERGEVEN
 
 function datumTonen(value) {
+
     const iso = datumVoorInput(value);
 
     if (!iso) return "";
@@ -294,6 +294,7 @@ function datumTonen(value) {
 // UUR WEERGEVEN
 
 function uurTonen(value) {
+
     const m = String(value || "").match(/(?:\s|T)(\d{1,2}):(\d{2})/);
 
     return m
@@ -305,6 +306,7 @@ function uurTonen(value) {
 // PRIJS
 
 function prijsTonen(value) {
+
     if (value === "" || value === null || value === undefined) {
         return "";
     }
@@ -319,11 +321,15 @@ function prijsTonen(value) {
 // URL CONTROLEREN
 
 function geldigeUrl(value) {
+
     if (!value) return false;
 
     try {
+
         const url = new URL(value);
+
         return ["https:", "http:"].includes(url.protocol);
+
     } catch {
         return false;
     }
@@ -333,6 +339,7 @@ function geldigeUrl(value) {
 // EERSTVOLGENDE CONCERT ZOEKEN
 
 function eerstvolgendeConcert(data) {
+
     const nu = new Date();
 
     const vandaag = new Date(
@@ -343,12 +350,16 @@ function eerstvolgendeConcert(data) {
 
     return data
         .filter(item => {
+
             const datum = datumAlsTijdstip(item.datum);
+
             return datum !== null && datum >= vandaag;
         })
         .sort((a, b) => {
+
             return datumAlsTijdstip(a.datum) -
                    datumAlsTijdstip(b.datum);
+
         })[0] || null;
 }
 
@@ -356,6 +367,7 @@ function eerstvolgendeConcert(data) {
 // AFTELLER
 
 function updateAfteller() {
+
     const element = document.getElementById("afteller");
 
     if (!element || !huidigConcert) return;
@@ -379,13 +391,18 @@ function updateAfteller() {
 // CONCERT TONEN
 
 function tonenConcert(item) {
+
     const container = document.getElementById("concert-melding");
 
     if (!item) {
+
         huidigConcert = null;
+
         container.className = "melding";
+
         container.textContent =
             "Er zijn momenteel geen toekomstige concerten gepland.";
+
         return;
     }
 
@@ -410,28 +427,36 @@ function tonenConcert(item) {
 
     info.appendChild(naam);
 
+
     function maakRegel(icoon, label, waarde) {
+
         if (!waarde) return;
 
         const regel = document.createElement("div");
+
         regel.className = "regel";
+
         regel.textContent = icoon + " " + label + ": " + waarde;
 
         info.appendChild(regel);
     }
+
 
     maakRegel("📅", "Datum", datumTonen(item.datum));
     maakRegel("⏰", "Aanvang", uurTonen(item.datum));
     maakRegel("📍", "Concertzaal", item.zaal);
     maakRegel("💶", "Prijs", prijsTonen(item.prijs));
 
+
     // TICKET EN AFTELLER
 
     if (item.ticket && geldigeUrl(item.ticket)) {
+
         const extra = document.createElement("div");
         extra.className = "extra";
 
         const ticket = document.createElement("a");
+
         ticket.className = "ticket-knop";
         ticket.href = item.ticket;
         ticket.target = "_blank";
@@ -441,22 +466,29 @@ function tonenConcert(item) {
         extra.appendChild(ticket);
 
         const afteller = document.createElement("div");
+
         afteller.className = "afteller";
         afteller.id = "afteller";
 
         extra.appendChild(afteller);
+
         info.appendChild(extra);
     }
 
+
     inhoud.appendChild(info);
+
 
     // FOTO
 
     if (item.foto && geldigeUrl(item.foto)) {
+
         const fotoContainer = document.createElement("div");
+
         fotoContainer.className = "foto-container";
 
         const foto = document.createElement("img");
+
         foto.className = "concert-foto";
         foto.src = item.foto;
         foto.alt = "Foto " + (item.groep || "concert");
@@ -467,8 +499,10 @@ function tonenConcert(item) {
         };
 
         fotoContainer.appendChild(foto);
+
         inhoud.appendChild(fotoContainer);
     }
+
 
     kaart.appendChild(kop);
     kaart.appendChild(inhoud);
@@ -484,32 +518,46 @@ function tonenConcert(item) {
 // GEGEVENS OPHALEN VIA JSONP
 
 function laden() {
+
     if (bezig) return;
 
     bezig = true;
 
     const callback = "hs4sHome_" + Date.now() + "_" + (++nummer);
+
     const script = document.createElement("script");
 
     let afgehandeld = false;
 
     const timeout = setTimeout(afronden, 15000);
 
+
     function afronden() {
+
         if (afgehandeld) return;
 
         afgehandeld = true;
+
         clearTimeout(timeout);
+
         delete window[callback];
+
         script.remove();
+
         bezig = false;
     }
 
+
     window[callback] = function(data) {
+
         if (Array.isArray(data)) {
+
             const volgend = eerstvolgendeConcert(data);
+
             tonenConcert(volgend);
+
         } else {
+
             document.getElementById("concert-melding").textContent =
                 "De concertgegevens konden niet worden geladen.";
         }
@@ -517,11 +565,15 @@ function laden() {
         afronden();
     };
 
+
     script.onerror = function() {
+
         document.getElementById("concert-melding").textContent =
             "De concertgegevens konden niet worden geladen.";
+
         afronden();
     };
+
 
     script.src = API +
         "?callback=" + callback +
