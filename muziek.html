@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -9,65 +9,80 @@
 <style>
 * { box-sizing: border-box; }
 
-html, body {
-    width: 100%;
-    min-width: 0;
+body {
     margin: 0;
     padding: 0;
-}
-
-body {
     background: transparent;
     color: inherit;
     font-family: Georgia, serif;
 }
 
-/* VOLLEDIGE BESCHIKBARE BREEDTE GEBRUIKEN */
 .muziek-box {
     width: 100%;
     max-width: 1000px;
+    min-width: 0;
     margin-left: auto;
     margin-right: auto;
-    min-width: 0;
-    padding: clamp(6px, 1.5cqw, 15px);
-    container-type: inline-size;
+    padding: 10px 15px;
+    overflow: hidden;
 }
+
+/* Zorg dat concertkaders nooit buiten de hoofdcontainer komen */
+#lijst,
+.concert {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.concert {
+    overflow: hidden;
+}
+
+.concert-kop,
+.concert-details,
+.concert-info,
+.concert-extra {
+    min-width: 0;
+    max-width: 100%;
 }
 
 /* KNOP CONCERT TOEVOEGEN */
+
 #formulier-openen {
     width: 100%;
     background: #939393;
     color: white;
     border: none;
     border-radius: 5px;
-    padding: clamp(8px, 1.2cqw, 11px) clamp(10px, 1.6cqw, 15px);
+    padding: 10px 14px;
     cursor: pointer;
     font-family: Arial, sans-serif;
-    font-size: clamp(12px, 1.5cqw, 14px);
+    font-size: 13px;
     font-weight: bold;
     text-align: left;
-    margin-bottom: clamp(8px, 1.2cqw, 12px);
+    margin-bottom: 10px;
 }
+
 #formulier-openen:hover { background: #636363; }
 
 /* INVOERFORMULIER */
+
 .invoer {
     display: flex;
     flex-direction: column;
     gap: 5px;
     margin-bottom: 14px;
-    padding: clamp(8px, 1.4cqw, 12px);
+    padding: 10px;
     background: #eeeeee;
     border: 1px solid #d5d5d5;
     border-radius: 8px;
 }
+
 .invoer[hidden] { display: none !important; }
 
 input {
     width: 100%;
-    min-width: 0;
-    min-height: 32px;
     padding: 7px 9px;
     border: 1px solid #aaa;
     border-radius: 4px;
@@ -75,11 +90,11 @@ input {
     color: #333;
     font-family: Arial, sans-serif;
     font-size: 12px;
+    min-height: 32px;
 }
 
 .form-knoppen {
     display: flex;
-    flex-wrap: wrap;
     gap: 7px;
     margin-top: 3px;
 }
@@ -93,17 +108,20 @@ input {
     cursor: pointer;
     font-size: 13px;
 }
-#plus-knop:hover, #annuleer-knop:hover { background: #636363; }
+
+#plus-knop:hover, #annuleer-knop:hover {
+    background: #636363;
+}
+
 #annuleer-knop { background: #777; }
 #plus-knop:disabled { opacity: .5; }
 
 /* CONCERTLIJST */
+
 #lijst {
     display: flex;
     flex-direction: column;
-    gap: clamp(7px, 1cqw, 10px);
-    width: 150%;
-    min-width: 0;
+    gap: 9px;
     padding: 0;
     margin: 0;
 }
@@ -111,47 +129,47 @@ input {
 .concert {
     list-style: none;
     width: 100%;
-    min-width: 0;
     background: #eeeeee;
     color: #222222;
     border: 1px solid #d5d5d5;
     border-radius: 8px;
-    padding: clamp(9px, 1.5cqw, 15px);
+    padding: 12px 15px;
 }
 
 /* BOVENSTE RIJ */
+
 .concert-kop {
     display: flex;
     align-items: center;
-    gap: clamp(5px, 1cqw, 10px);
-    min-width: 0;
+    gap: 10px;
 }
 
 .concert-titel {
-    flex: 1 1 auto;
+    flex: 1;
     min-width: 0;
 }
 
 .groepnaam {
     font-family: Georgia, serif;
-    font-size: clamp(15px, 2cqw, 21px);
+    font-size: 18px;
     font-weight: bold;
     overflow-wrap: anywhere;
 }
 
 .kop-datum {
     font-family: Arial, sans-serif;
-    font-size: clamp(10px, 1.35cqw, 13px);
+    font-size: 12px;
     font-weight: bold;
     color: #555;
     margin-top: 4px;
 }
 
 /* ACTIEKNOPPEN */
+
 .kop-acties {
     display: flex;
     align-items: center;
-    gap: clamp(2px, .8cqw, 7px);
+    gap: 7px;
     flex-shrink: 0;
 }
 
@@ -161,16 +179,18 @@ input {
     color: #555;
     padding: 3px;
     cursor: pointer;
-    font-size: clamp(14px, 1.9cqw, 19px);
+    font-size: 17px;
     line-height: 1;
 }
+
 .actie-knop:hover { color: #111; }
 .actie-knop:disabled { opacity: .4; cursor: wait; }
 
 /* PIJL LINKS */
+
 .uitklap-knop {
-    width: clamp(21px, 2.8cqw, 29px);
-    height: clamp(26px, 3.3cqw, 34px);
+    width: 25px;
+    height: 30px;
     border: none;
     background: transparent;
     color: #555;
@@ -178,13 +198,13 @@ input {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 auto;
+    flex-shrink: 0;
     padding: 2px;
 }
 
 .uitklap-knop svg {
-    width: clamp(16px, 2.1cqw, 21px);
-    height: clamp(16px, 2.1cqw, 21px);
+    width: 19px;
+    height: 19px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -196,54 +216,56 @@ input {
 .uitklap-knop[aria-expanded="true"] svg {
     transform: rotate(180deg);
 }
+
 .uitklap-knop:hover { color: #111; }
 
 /* DETAILS */
+
 .concert-details {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: clamp(8px, 2cqw, 20px);
-    padding-top: clamp(9px, 1.5cqw, 14px);
-    margin-top: clamp(8px, 1.3cqw, 12px);
+    gap: 20px;
+    padding-top: 13px;
+    margin-top: 11px;
     border-top: 1px solid #d5d5d5;
-    min-width: 0;
 }
 
 .concert-details[hidden] { display: none !important; }
 
 .concert-info {
-    flex: 1 1 auto;
+    flex: 1;
     min-width: 0;
 }
 
 .concert-regel {
     font-family: Arial, sans-serif;
-    font-size: clamp(11px, 1.45cqw, 14px);
+    font-size: 13px;
     font-weight: bold;
     line-height: 1.6;
     margin-bottom: 4px;
     overflow-wrap: anywhere;
 }
 
-/* TICKET EN AFTELLER */
+/* TICKET EN AFTELLER NAAST ELKAAR */
+
 .concert-extra {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: clamp(5px, 1cqw, 9px);
+    gap: 8px;
     margin-top: 9px;
 }
 
 .ticket-knop {
     display: inline-block;
-    padding: clamp(6px, 1cqw, 9px) clamp(8px, 1.4cqw, 14px);
+    padding: 8px 13px;
     background: #939393;
     color: white;
     text-decoration: none;
     border-radius: 5px;
     font-family: Arial, sans-serif;
-    font-size: clamp(10px, 1.3cqw, 13px);
+    font-size: 12px;
     font-weight: bold;
     white-space: nowrap;
 }
@@ -254,31 +276,32 @@ input {
 }
 
 /* AFTELLER */
+
 .afteller {
     font-family: Arial, sans-serif;
     font-weight: bold;
-    font-size: clamp(10px, 1.3cqw, 13px);
-    padding: clamp(6px, 1cqw, 9px) clamp(8px, 1.3cqw, 13px);
-    background: #939393;
-    color: #ffffff;
+    font-size: 12px;
+    padding: 8px 12px;
+    background: 939393;
+    color: #509962;
     border-radius: 5px;
     display: inline-block;
     text-align: center;
     white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
-/* FOTO: SCHAALT MEE EN BLIJFT VIERKANT */
+/* FOTO */
+
 .concert-zijde {
-    width: clamp(72px, 15cqw, 150px);
-    flex: 0 0 clamp(72px, 15cqw, 150px);
-    min-width: 0;
+    width: 115px;
+    flex-shrink: 0;
 }
 
 .concert-foto {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
+    width: 115px;
+    height: 115px;
     object-fit: cover;
     border-radius: 8px;
     background: #ddd;
@@ -291,33 +314,33 @@ input {
     padding: 10px 0;
 }
 
-/* RESPONSIVE OP BASIS VAN DE WERKELIJKE BREEDTE */
-@container (max-width: 440px) {
-    .concert-details {
-        align-items: flex-start;
-        gap: 9px;
-    }
+/* MOBIEL */
 
-    .concert-zijde {
-        width: clamp(68px, 19cqw, 90px);
-        flex-basis: clamp(68px, 19cqw, 90px);
-    }
-
-    .concert { padding: 9px; }
-    .concert-extra { gap: 5px; }
+@media (max-width: 600px) {
+    .muziek-box { padding: 8px 10px; }
+    .concert { padding: 11px; }
+    .groepnaam { font-size: 16px; }
+    .kop-datum { font-size: 11px; }
+    .concert-details { gap: 10px; }
+    .concert-regel { font-size: 12px; }
+    .concert-zijde { width: 85px; }
+    .concert-foto { width: 85px; height: 85px; }
+    .actie-knop { font-size: 15px; }
+    .kop-acties { gap: 4px; }
+    .uitklap-knop { width: 23px; height: 28px; }
+    .uitklap-knop svg { width: 18px; height: 18px; }
+    .ticket-knop { font-size: 11px; padding: 7px 9px; }
+    .afteller { font-size: 11px; padding: 7px 9px; }
 }
 
-@container (max-width: 300px) {
-    .concert-kop { gap: 3px; }
-    .concert-details { gap: 6px; }
-
-    .concert-zijde {
-        width: 68px;
-        flex-basis: 68px;
-    }
-
-    .kop-acties { gap: 1px; }
-    .actie-knop { padding: 2px; }
+@media (max-width: 350px) {
+    .concert { padding: 9px; }
+    .groepnaam { font-size: 15px; }
+    .concert-zijde { width: 68px; }
+    .concert-foto { width: 68px; height: 68px; }
+    .concert-regel { font-size: 11px; }
+    .actie-knop { font-size: 14px; }
+    .kop-acties { gap: 2px; }
 }
 </style>
 </head>
