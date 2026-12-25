@@ -487,6 +487,7 @@ function renderAlbums() {
     const matchGenre = !genre || a.genre === genre;
     return matchText && matchGenre;
   });
+  
   filtered.sort((a, b) =>
     String(a.artiest || "").localeCompare(
       String(b.artiest || ""),
@@ -494,6 +495,7 @@ function renderAlbums() {
       { sensitivity: "base" }
     )
   );
+  
   const root = document.getElementById("albums");
 
   if (!filtered.length) {
