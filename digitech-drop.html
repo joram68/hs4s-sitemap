@@ -34,7 +34,7 @@ body {
     align-items: flex-start;
     justify-content: center;
     flex-wrap: wrap;
-    max-width: 680px;
+    max-width: 720px;
     margin: auto;
 }
 
@@ -42,6 +42,7 @@ body {
     width: 245px;
     max-width: 100%;
     position: relative;
+    flex-shrink: 0;
 }
 
 .pedal svg {
@@ -75,8 +76,8 @@ body {
 
 .info {
     flex: 1;
-    min-width: 190px;
-    max-width: 300px;
+    min-width: 260px;
+    max-width: 380px;
     background: #fff;
     border: 0.5px solid #ccc;
     border-radius: 6px;
@@ -86,6 +87,7 @@ body {
 h3 {
     margin: 0 0 12px;
     font-size: 20px;
+    text-align: center;
 }
 
 h4 {
@@ -104,15 +106,26 @@ p {
     font-size: 12px;
 }
 
+/* BEREKENDE STEMMING IN ROOD */
+
 .tuning {
     font-size: 18px;
     font-weight: bold;
-    color: #287b45;
+    color: #c62828;
     background: #f3f3f3;
-    padding: 12px 5px;
+    padding: 12px 3px;
     text-align: center;
     border-radius: 4px;
     line-height: 1.5;
+    white-space: nowrap;
+    letter-spacing: -0.25px;
+    container-type: inline-size;
+}
+
+.tuning-notes {
+    display: block;
+    font-size: clamp(10px, 5.2cqi, 18px);
+    white-space: nowrap;
 }
 
 .number {
@@ -129,6 +142,54 @@ hr {
     border: 0;
     border-top: 0.5px solid #ccc;
     margin: 15px 0;
+}
+
+/* INSTELBARE UITGANGSSTEMMING */
+
+.strings {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    margin: 6px 0;
+}
+
+.stringlabel {
+    font: 10px Arial, sans-serif;
+    color: #777;
+    text-align: center;
+    margin-bottom: 3px;
+}
+
+select {
+    width: 100%;
+    min-width: 0;
+    font: bold 14px Georgia, serif;
+    padding: 5px 0;
+    border: 0.5px solid #aaa;
+    border-radius: 3px;
+    background: #fff;
+    color: #333;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* KNOP STANDAARDSTEMMING RECHTS */
+
+.reset {
+    display: block;
+    margin: 8px 0 8px auto;
+    border: 0;
+    background: #939393;
+    color: white;
+    border-radius: 3px;
+    padding: 6px 9px;
+    font: 11px Georgia, serif;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.reset:hover {
+    background: #636363;
 }
 
 /* BRANDENDE LEDS */
@@ -164,7 +225,7 @@ hr {
 
 /* IPHONE EN IPAD */
 
-@media (max-width: 490px) {
+@media (max-width: 550px) {
 
     .layout {
         flex-direction: column;
@@ -178,7 +239,12 @@ hr {
 
     .info {
         width: 100%;
-        max-width: 340px;
+        min-width: 0;
+        max-width: 380px;
+    }
+
+    .tuning {
+        font-size: 15px;
     }
 
 }
@@ -517,10 +583,14 @@ hr {
     <h3>DigiTech Drop</h3>
 
     <p class="muted">
-        Standaardstemming gitaar
+        Uitgangsstemming gitaar
     </p>
 
-    <strong>E – A – D – G – B – E</strong>
+    <div id="strings" class="strings"></div>
+
+    <button class="reset" id="reset">
+        ↺ Standaardstemming
+    </button>
 
     <div>
         <span class="number" id="number">1</span>
@@ -530,7 +600,9 @@ hr {
 
     <p id="semi" class="muted"></p>
 
-    <div id="tuning" class="tuning"></div>
+    <div class="tuning">
+        <span id="tuning" class="tuning-notes"></span>
+    </div>
 
     <p id="alt" class="muted"></p>
 
@@ -576,7 +648,27 @@ const root = document.getElementById("dropapp");
 
 const $ = id => root.querySelector("#" + id);
 
-/* ALLE STEMMINGEN EN FUNCTIES */
+/* MUZIEKNOTEN */
+
+const flats = [
+    "C", "D♭", "D", "E♭",
+    "E", "F", "G♭", "G",
+    "A♭", "A", "B♭", "B"
+];
+
+const sharps = [
+    "C", "C♯", "D", "D♯",
+    "E", "F", "F♯", "G",
+    "G♯", "A", "A♯", "B"
+];
+
+/* STANDAARDSTEMMING */
+
+const standard = [4, 9, 2, 7, 11, 4];
+
+let base = [...standard];
+
+/* ALLE DROP FUNCTIES */
 
 const data = [
 
@@ -584,8 +676,6 @@ const data = [
         "1",
         "E♭ Standaard",
         "−1 halve toon",
-        "E♭ – A♭ – D♭ – G♭ – B♭ – E♭",
-        "",
         "Halve stap neer."
     ],
 
@@ -593,8 +683,6 @@ const data = [
         "2",
         "D Standaard",
         "−2 halve tonen",
-        "D – G – C – F – A – D",
-        "",
         "Volle stap neer."
     ],
 
@@ -602,8 +690,6 @@ const data = [
         "3",
         "C♯ / D♭ Standaard",
         "−3 halve tonen",
-        "C♯ – F♯ – B – E – G♯ – C♯",
-        "Of: D♭ – G♭ – B – E – A♭ – D♭",
         "Alle snaren drie halve tonen lager."
     ],
 
@@ -611,8 +697,6 @@ const data = [
         "4",
         "C Standaard",
         "−4 halve tonen",
-        "C – F – B♭ – E♭ – G – C",
-        "",
         "Alle snaren vier halve tonen lager."
     ],
 
@@ -620,8 +704,6 @@ const data = [
         "5",
         "B Standaard",
         "−5 halve tonen",
-        "B – E – A – D – F♯ – B",
-        "",
         "Bariton-stemming."
     ],
 
@@ -629,8 +711,6 @@ const data = [
         "6",
         "B♭ / A♯ Standaard",
         "−6 halve tonen",
-        "B♭ – E♭ – A♭ – D♭ – F – B♭",
-        "Of: A♯ – D♯ – G♯ – C♯ – F – A♯",
         "Alle snaren zes halve tonen lager."
     ],
 
@@ -638,8 +718,6 @@ const data = [
         "7",
         "A Standaard",
         "−7 halve tonen",
-        "A – D – G – C – E – A",
-        "",
         "Alle snaren zeven halve tonen lager."
     ],
 
@@ -647,8 +725,6 @@ const data = [
         "OCT",
         "Octaaf lager",
         "−12 halve tonen",
-        "E – A – D – G – B – E",
-        "",
         "Transponeert het gitaarsignaal één octaaf lager."
     ],
 
@@ -656,8 +732,6 @@ const data = [
         "OCT+DRY",
         "Octaaf lager + origineel",
         "−12 halve tonen + DRY",
-        "Origineel + octaaf lager",
-        "",
         "Transponeert het signaal één octaaf lager en voegt het droge signaal toe."
     ]
 
@@ -672,6 +746,72 @@ let footPointer = null;
 const ns = "http://www.w3.org/2000/svg";
 
 const lights = [];
+const selects = [];
+
+/* ZES INSTELBARE SNAREN */
+
+standard.forEach((note, i) => {
+
+    const wrap = document.createElement("div");
+
+    const label = document.createElement("div");
+
+    label.className = "stringlabel";
+
+    label.textContent = "Snaar " + (6 - i);
+
+    const s = document.createElement("select");
+
+    s.setAttribute(
+        "aria-label",
+        "Snaar " + (6 - i)
+    );
+
+    flats.forEach((n, j) => {
+
+        const o = document.createElement("option");
+
+        o.value = j;
+
+        o.textContent = n;
+
+        s.appendChild(o);
+
+    });
+
+    s.value = note;
+
+    s.addEventListener("change", () => {
+
+        base[i] = Number(s.value);
+
+        select(pos);
+
+    });
+
+    wrap.append(label, s);
+
+    $("strings").appendChild(wrap);
+
+    selects.push(s);
+
+});
+
+/* STANDAARDSTEMMING HERSTELLEN */
+
+$("reset").addEventListener("click", () => {
+
+    base = [...standard];
+
+    selects.forEach((s, i) => {
+
+        s.value = base[i];
+
+    });
+
+    select(pos);
+
+});
 
 /* NEGEN LEDS AANMAKEN */
 
@@ -750,7 +890,7 @@ data.forEach((d, i) => {
 
 });
 
-/* STEMMING SELECTEREN */
+/* STEMMING SELECTEREN EN BEREKENEN */
 
 function select(i) {
 
@@ -786,30 +926,87 @@ function select(i) {
 
     );
 
-    const fields = [
+    const isStandard = base.every(
 
-        "number",
-        "name",
-        "semi",
-        "tuning",
-        "alt",
-        "description"
+        (n, i) => n === standard[i]
 
-    ];
+    );
 
-    fields.forEach((id, n) => {
+    const semitones = pos < 7
 
-        $(id).textContent = data[pos][n];
+        ? pos + 1
 
-    });
+        : 12;
+
+    const result = base.map(
+
+        n => (n - semitones + 12) % 12
+
+    );
+
+    const names = pos === 2 || pos === 4
+
+        ? sharps
+
+        : flats;
+
+    $("number").textContent = data[pos][0];
+
+    $("name").textContent =
+
+        isStandard || pos >= 7
+
+        ? data[pos][1]
+
+        : "Aangepaste stemming";
+
+    $("semi").textContent = data[pos][2];
+
+    $("tuning").textContent = result.map(
+
+        n => names[n]
+
+    ).join(" – ");
+
+    $("description").textContent =
+
+        isStandard || pos >= 7
+
+        ? data[pos][3]
+
+        : `Alle zes snaren worden ${semitones} ${semitones === 1 ? "halve toon" : "halve tonen"} lager getransponeerd.`;
+
+    $("alt").textContent =
+
+        pos === 8
+
+        ? "Originele stemming + dezelfde noten één octaaf lager."
+
+        : pos === 7
+
+        ? "Dezelfde noten, één octaaf lager."
+
+        : pos === 2 || pos === 5
+
+        ? "Of: " + result.map(
+
+            n => (names === sharps ? flats : sharps)[n]
+
+        ).join(" – ")
+
+        : "";
 
     $("alt").style.display =
 
-        data[pos][4] ? "block" : "none";
+        $("alt").textContent
+
+        ? "block"
+
+        : "none";
 
 }
 
-/* LED EN STATUS BIJWERKEN */
+/* EFFECT LED EN STATUS */
 
 function update() {
 
@@ -1297,4 +1494,3 @@ update();
 
 </body>
 </html>
-
