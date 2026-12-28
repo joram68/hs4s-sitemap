@@ -1,1 +1,1300 @@
 
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HS4S – DigiTech Drop</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 8px;
+    background: transparent;
+    font-family: Georgia, serif;
+    color: #333;
+}
+
+#dropapp {
+    padding: 8px;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.layout {
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 650px;
+    margin: auto;
+}
+
+.pedal {
+    width: 245px;
+    max-width: 100%;
+    position: relative;
+}
+
+.pedal svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.control {
+    cursor: pointer;
+    touch-action: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.control:focus-visible {
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+#knob {
+    cursor: grab;
+}
+
+#knob:active {
+    cursor: grabbing;
+}
+
+/* INFORMATIEVAK */
+
+.info {
+    flex: 1;
+    min-width: 190px;
+    max-width: 300px;
+    background: #fff;
+    border: 0.5px solid #ccc;
+    border-radius: 6px;
+    padding: 15px;
+}
+
+h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+h4 {
+    margin: 10px 0;
+    font-size: 17px;
+}
+
+p {
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
+.muted {
+    color: #777;
+    font-size: 12px;
+}
+
+.tuning {
+    font-size: 18px;
+    font-weight: bold;
+    color: #287b45;
+    background: #f3f3f3;
+    padding: 12px 5px;
+    text-align: center;
+    border-radius: 4px;
+    line-height: 1.5;
+}
+
+.number {
+    display: inline-block;
+    background: #c82b25;
+    color: white;
+    border-radius: 4px;
+    padding: 5px 12px;
+    font: bold 16px Arial, sans-serif;
+    margin-top: 12px;
+}
+
+hr {
+    border: 0;
+    border-top: 0.5px solid #ccc;
+    margin: 15px 0;
+}
+
+/* BRANDENDE LEDS */
+
+.lit {
+    fill: #ff3924 !important;
+    filter: url(#glow);
+}
+
+.status {
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #777;
+}
+
+.dot.on {
+    background: red;
+    box-shadow: 0 0 7px red;
+}
+
+#rotor {
+    transition: transform 0.08s ease;
+}
+
+/* IPHONE EN IPAD */
+
+@media (max-width: 490px) {
+
+    .layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .pedal {
+        width: 245px;
+    }
+
+    .info {
+        width: 100%;
+        max-width: 340px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="dropapp">
+
+<div class="layout">
+
+<!-- DIGITECH DROP PEDAAL -->
+
+<div class="pedal">
+
+<svg viewBox="0 0 240 388"
+     xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+
+    <linearGradient id="redbody" x1="0" x2="1">
+        <stop stop-color="#b91815"/>
+        <stop offset=".15" stop-color="#e74034"/>
+        <stop offset=".85" stop-color="#df3026"/>
+        <stop offset="1" stop-color="#a81a15"/>
+    </linearGradient>
+
+    <linearGradient id="silver"
+        x1="0" y1="0" x2="1" y2="1">
+
+        <stop stop-color="#777"/>
+        <stop offset=".23" stop-color="#fff"/>
+        <stop offset=".5" stop-color="#aaa"/>
+        <stop offset=".75" stop-color="#f8f8f8"/>
+        <stop offset="1" stop-color="#666"/>
+
+    </linearGradient>
+
+    <linearGradient id="blackknob"
+        x1="0" y1="0" x2="1" y2="1">
+
+        <stop stop-color="#111"/>
+        <stop offset=".35" stop-color="#555"/>
+        <stop offset=".5" stop-color="#aaa"/>
+        <stop offset=".55" stop-color="#292929"/>
+        <stop offset="1" stop-color="#111"/>
+
+    </linearGradient>
+
+    <filter id="glow"
+        x="-150%" y="-150%"
+        width="400%" height="400%">
+
+        <feGaussianBlur
+            stdDeviation="3"
+            result="blur"/>
+
+        <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+
+    </filter>
+
+</defs>
+
+<!-- BEHUIZING -->
+
+<rect
+    x="7" y="2"
+    width="226" height="384"
+    rx="7"
+    fill="url(#redbody)"
+    stroke="#78221c"/>
+
+<path
+    d="M7 5 L233 143 L233 183 L7 49 Z
+       M7 104 L233 240 L233 371 L7 239 Z"
+    fill="#d9d9d9"/>
+
+<path
+    d="M7 94 L233 230
+       M7 244 L233 380
+       M61 5 L61 42 L233 145"
+    fill="none"
+    stroke="#262626"
+    stroke-width="4"/>
+
+<!-- SCHROEVEN -->
+
+<g fill="#242424"
+   stroke="#aaa"
+   stroke-width="1.5">
+
+    <circle cx="25" cy="24" r="8"/>
+    <circle cx="215" cy="24" r="8"/>
+    <circle cx="25" cy="364" r="8"/>
+    <circle cx="215" cy="364" r="8"/>
+
+</g>
+
+<!-- DIGITECH LOGO -->
+
+<text
+    x="121" y="24"
+    text-anchor="middle"
+    fill="white"
+    font-family="Arial"
+    font-weight="bold"
+    font-size="18">
+
+    ▦ DigiTech
+
+</text>
+
+<!-- DRAAIKNOP -->
+
+<g id="knob"
+   class="control"
+   tabindex="0"
+   role="slider"
+   aria-label="Draaiknop"
+   aria-valuemin="1"
+   aria-valuemax="9">
+
+    <circle
+        cx="121" cy="55" r="27"
+        fill="#111"
+        opacity=".4"/>
+
+    <g id="rotor">
+
+        <circle
+            cx="121" cy="53" r="25"
+            fill="url(#blackknob)"
+            stroke="#444"/>
+
+        <path
+            d="M121 31 L121 43"
+            stroke="#ddd"
+            stroke-width="3"
+            stroke-linecap="round"/>
+
+    </g>
+
+</g>
+
+<!-- MOMENTARY SCHAKELAAR -->
+
+<g id="momentary"
+   class="control"
+   tabindex="0"
+   role="switch"
+   aria-label="Momentary">
+
+    <rect
+        x="168" y="55"
+        width="47" height="80"
+        rx="4"
+        fill="#242424"/>
+
+    <text
+        x="191.5" y="65"
+        text-anchor="middle"
+        fill="#df5345"
+        font-size="6.8"
+        font-family="Arial"
+        font-weight="bold">
+
+        MOMENTARY
+
+    </text>
+
+    <rect
+        x="174" y="70"
+        width="35" height="39"
+        fill="#ddd"/>
+
+    <text
+        x="191.5" y="82"
+        text-anchor="middle"
+        fill="#c62b23"
+        font-size="10"
+        font-weight="bold">
+
+        ON
+
+    </text>
+
+    <circle
+        cx="191.5" cy="99"
+        r="13"
+        fill="url(#silver)"
+        stroke="#eee"/>
+
+    <circle
+        cx="191.5" cy="99"
+        r="8"
+        fill="#333"/>
+
+    <path
+        id="lever"
+        d="M191.5 99 L191.5 110"
+        stroke="url(#silver)"
+        stroke-width="8"
+        stroke-linecap="round"/>
+
+    <text
+        x="191.5" y="127"
+        text-anchor="middle"
+        fill="white"
+        font-size="10"
+        font-weight="bold">
+
+        OFF
+
+    </text>
+
+</g>
+
+<!-- NEGEN KEUZELEDS -->
+
+<g id="leds"></g>
+
+<!-- DROP LOGO -->
+
+<g transform="rotate(5 120 222)">
+
+    <text
+        x="120" y="246"
+        text-anchor="middle"
+        fill="#d9d9d9"
+        stroke="#292929"
+        stroke-width="7"
+        paint-order="stroke"
+        font-family="Arial Black, Arial"
+        font-weight="900"
+        font-style="italic"
+        font-size="72"
+        letter-spacing="-7">
+
+        drop
+
+    </text>
+
+    <path
+        d="M38 258 L194 258 L194 205"
+        fill="none"
+        stroke="#252525"
+        stroke-width="5"/>
+
+</g>
+
+<!-- EFFECT LED -->
+
+<circle
+    id="power"
+    cx="121" cy="283"
+    r="9"
+    fill="#741511"
+    stroke="#9e2a21"/>
+
+<!-- VOETSCHAKELAAR -->
+
+<g id="foot"
+   class="control"
+   tabindex="0"
+   role="button"
+   aria-label="Voetschakelaar">
+
+    <circle
+        cx="121" cy="330"
+        r="27"
+        fill="url(#silver)"
+        stroke="#eee"
+        stroke-width="2"/>
+
+    <circle
+        cx="121" cy="330"
+        r="20"
+        fill="#666"
+        stroke="#ddd"
+        stroke-width="3"/>
+
+    <circle
+        id="footcap"
+        cx="121" cy="329"
+        r="17"
+        fill="url(#silver)"
+        stroke="#fff"/>
+
+</g>
+
+<text
+    x="121" y="370"
+    text-anchor="middle"
+    fill="#eee"
+    font-family="Arial"
+    font-size="8"
+    font-weight="bold">
+
+    TRUE BYPASS
+
+</text>
+
+<text
+    x="17" y="270"
+    fill="#fff"
+    font-size="8"
+    transform="rotate(90 17 270)">
+
+    OUT
+
+</text>
+
+<text
+    x="222" y="270"
+    fill="#fff"
+    font-size="8"
+    transform="rotate(-90 222 270)">
+
+    IN
+
+</text>
+
+</svg>
+
+</div>
+
+<!-- INFORMATIEVAK -->
+
+<div class="info">
+
+    <h3>DigiTech Drop</h3>
+
+    <p class="muted">
+        Standaardstemming gitaar
+    </p>
+
+    <strong>E – A – D – G – B – E</strong>
+
+    <div>
+        <span class="number" id="number">1</span>
+    </div>
+
+    <h4 id="name">E♭ Standaard</h4>
+
+    <p id="semi" class="muted"></p>
+
+    <div id="tuning" class="tuning"></div>
+
+    <p id="alt" class="muted"></p>
+
+    <p id="description"></p>
+
+    <hr>
+
+    <strong id="mode" style="font-size:13px">
+        MOMENTARY: OFF
+    </strong>
+
+    <p id="modeinfo"></p>
+
+    <hr>
+
+    <div class="status">
+
+        <span id="dot" class="dot"></span>
+
+        <span id="status">
+            Effect uitgeschakeld
+        </span>
+
+    </div>
+
+    <p class="muted">
+        Draai aan de knop, gebruik het
+        muiswieltje of klik rechtstreeks
+        op een led.
+    </p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+(() => {
+
+const root = document.getElementById("dropapp");
+
+const $ = id => root.querySelector("#" + id);
+
+/* ALLE STEMMINGEN EN FUNCTIES */
+
+const data = [
+
+    [
+        "1",
+        "E♭ Standaard",
+        "−1 halve toon",
+        "E♭ – A♭ – D♭ – G♭ – B♭ – E♭",
+        "",
+        "Halve stap neer."
+    ],
+
+    [
+        "2",
+        "D Standaard",
+        "−2 halve tonen",
+        "D – G – C – F – A – D",
+        "",
+        "Volle stap neer."
+    ],
+
+    [
+        "3",
+        "C♯ / D♭ Standaard",
+        "−3 halve tonen",
+        "C♯ – F♯ – B – E – G♯ – C♯",
+        "Of: D♭ – G♭ – B – E – A♭ – D♭",
+        "Alle snaren drie halve tonen lager."
+    ],
+
+    [
+        "4",
+        "C Standaard",
+        "−4 halve tonen",
+        "C – F – B♭ – E♭ – G – C",
+        "",
+        "Alle snaren vier halve tonen lager."
+    ],
+
+    [
+        "5",
+        "B Standaard",
+        "−5 halve tonen",
+        "B – E – A – D – F♯ – B",
+        "",
+        "Bariton-stemming."
+    ],
+
+    [
+        "6",
+        "B♭ / A♯ Standaard",
+        "−6 halve tonen",
+        "B♭ – E♭ – A♭ – D♭ – F – B♭",
+        "Of: A♯ – D♯ – G♯ – C♯ – F – A♯",
+        "Alle snaren zes halve tonen lager."
+    ],
+
+    [
+        "7",
+        "A Standaard",
+        "−7 halve tonen",
+        "A – D – G – C – E – A",
+        "",
+        "Alle snaren zeven halve tonen lager."
+    ],
+
+    [
+        "OCT",
+        "Octaaf lager",
+        "−12 halve tonen",
+        "E – A – D – G – B – E",
+        "",
+        "Transponeert het gitaarsignaal één octaaf lager."
+    ],
+
+    [
+        "OCT+DRY",
+        "Octaaf lager + origineel",
+        "−12 halve tonen + DRY",
+        "Origineel + octaaf lager",
+        "",
+        "Transponeert het signaal één octaaf lager en voegt het droge signaal toe."
+    ]
+
+];
+
+let pos = 0;
+let on = false;
+let momentary = false;
+let held = false;
+let footPointer = null;
+
+const ns = "http://www.w3.org/2000/svg";
+
+const lights = [];
+
+/* NEGEN LEDS AANMAKEN */
+
+data.forEach((d, i) => {
+
+    const x = 39 + i * 20.2;
+
+    const y = 81 + Math.min(i, 7) * 11.8;
+
+    const g = document.createElementNS(ns, "g");
+
+    g.setAttribute("class", "control");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", d[1]);
+
+    const label = i < 7
+        ? d[0]
+        : i === 7
+        ? "OCT"
+        : "O+D";
+
+    g.innerHTML = `
+
+        <rect
+            x="${x - 8.5}"
+            y="${y - 9}"
+            width="17"
+            height="34"
+            rx="8"
+            fill="#b52a23"/>
+
+        <circle
+            cx="${x}"
+            cy="${y}"
+            r="6"
+            fill="#741511"
+            stroke="#9a201b"/>
+
+        <text
+            x="${x}"
+            y="${y + 18}"
+            text-anchor="middle"
+            font-family="Arial"
+            font-weight="bold"
+            font-size="${i < 7 ? 12 : 6.5}"
+            fill="white">
+
+            ${label}
+
+        </text>
+
+    `;
+
+    $("leds").appendChild(g);
+
+    lights.push(g.querySelector("circle"));
+
+    g.addEventListener("click", () => {
+
+        select(i);
+
+    });
+
+    g.addEventListener("keydown", e => {
+
+        if (e.key === "Enter" || e.key === " ") {
+
+            e.preventDefault();
+
+            select(i);
+
+        }
+
+    });
+
+});
+
+/* STEMMING SELECTEREN */
+
+function select(i) {
+
+    pos = Math.max(0, Math.min(8, i));
+
+    lights.forEach((light, n) => {
+
+        light.classList.toggle("lit", n === pos);
+
+    });
+
+    $("rotor").setAttribute(
+
+        "transform",
+
+        `rotate(${-135 + pos * 33.75} 121 53)`
+
+    );
+
+    $("knob").setAttribute(
+
+        "aria-valuenow",
+
+        pos + 1
+
+    );
+
+    $("knob").setAttribute(
+
+        "aria-valuetext",
+
+        data[pos][1]
+
+    );
+
+    const fields = [
+
+        "number",
+        "name",
+        "semi",
+        "tuning",
+        "alt",
+        "description"
+
+    ];
+
+    fields.forEach((id, n) => {
+
+        $(id).textContent = data[pos][n];
+
+    });
+
+    $("alt").style.display =
+
+        data[pos][4] ? "block" : "none";
+
+}
+
+/* LED EN STATUS BIJWERKEN */
+
+function update() {
+
+    $("power").classList.toggle("lit", on);
+
+    $("dot").classList.toggle("on", on);
+
+    $("status").textContent = on
+
+        ? "Effect ingeschakeld"
+
+        : "Effect uitgeschakeld";
+
+    $("footcap").setAttribute(
+
+        "cy",
+
+        held ? 331 : 329
+
+    );
+
+    $("foot").setAttribute("aria-pressed", on);
+
+    $("lever").setAttribute(
+
+        "d",
+
+        momentary
+
+            ? "M191.5 99 L191.5 88"
+
+            : "M191.5 99 L191.5 110"
+
+    );
+
+    $("momentary").setAttribute(
+
+        "aria-checked",
+
+        momentary
+
+    );
+
+    $("mode").textContent =
+
+        "MOMENTARY: " +
+
+        (momentary ? "ON" : "OFF");
+
+    $("modeinfo").textContent = momentary
+
+        ? "Houd de voetschakelaar ingedrukt. Bij loslaten gaat het effect uit."
+
+        : "Eenmaal drukken is aan. Opnieuw drukken is uit.";
+
+}
+
+/* MOMENTARY ON/OFF */
+
+function toggle() {
+
+    momentary = !momentary;
+
+    if (momentary) {
+
+        on = held;
+
+    }
+
+    update();
+
+}
+
+$("momentary").addEventListener(
+
+    "click",
+
+    toggle
+
+);
+
+$("momentary").addEventListener(
+
+    "keydown",
+
+    e => {
+
+        if (e.key === "Enter" || e.key === " ") {
+
+            e.preventDefault();
+
+            if (!e.repeat) toggle();
+
+        }
+
+    }
+
+);
+
+/* VOETSCHAKELAAR INDRUKKEN */
+
+function press() {
+
+    if (held) return;
+
+    held = true;
+
+    on = momentary ? true : !on;
+
+    update();
+
+}
+
+/* VOETSCHAKELAAR LOSLATEN */
+
+function release() {
+
+    held = false;
+
+    if (momentary) {
+
+        on = false;
+
+    }
+
+    update();
+
+}
+
+/* MUIS EN TOUCHSCREEN */
+
+$("foot").addEventListener(
+
+    "pointerdown",
+
+    e => {
+
+        if (footPointer !== null) return;
+
+        if (e.pointerType === "mouse" &&
+            e.button !== 0) return;
+
+        e.preventDefault();
+
+        footPointer = e.pointerId;
+
+        $("foot").setPointerCapture(e.pointerId);
+
+        press();
+
+    }
+
+);
+
+[
+    "pointerup",
+    "pointercancel",
+    "lostpointercapture"
+
+].forEach(eventName => {
+
+    $("foot").addEventListener(
+
+        eventName,
+
+        e => {
+
+            if (e.pointerId !== footPointer) return;
+
+            footPointer = null;
+
+            release();
+
+        }
+
+    );
+
+});
+
+/* VOETSCHAKELAAR VIA TOETSENBORD */
+
+$("foot").addEventListener(
+
+    "keydown",
+
+    e => {
+
+        if (e.key === " " || e.key === "Enter") {
+
+            e.preventDefault();
+
+            if (!e.repeat) press();
+
+        }
+
+    }
+
+);
+
+$("foot").addEventListener(
+
+    "keyup",
+
+    e => {
+
+        if (e.key === " " || e.key === "Enter") {
+
+            e.preventDefault();
+
+            release();
+
+        }
+
+    }
+
+);
+
+/* DRAAIKNOP */
+
+let drag = null;
+
+function angle(e) {
+
+    const r = $("knob").getBoundingClientRect();
+
+    return Math.atan2(
+
+        e.clientY - r.top - r.height / 2,
+
+        e.clientX - r.left - r.width / 2
+
+    ) * 180 / Math.PI;
+
+}
+
+$("knob").addEventListener(
+
+    "pointerdown",
+
+    e => {
+
+        if (drag !== null) return;
+
+        if (e.pointerType === "mouse" &&
+            e.button !== 0) return;
+
+        e.preventDefault();
+
+        $("knob").setPointerCapture(e.pointerId);
+
+        drag = {
+
+            pointerId: e.pointerId,
+
+            angle: angle(e),
+
+            sum: 0,
+
+            moved: false
+
+        };
+
+    }
+
+);
+
+$("knob").addEventListener(
+
+    "pointermove",
+
+    e => {
+
+        if (!drag ||
+            e.pointerId !== drag.pointerId) return;
+
+        const a = angle(e);
+
+        let d = a - drag.angle;
+
+        if (d > 180) d -= 360;
+
+        if (d < -180) d += 360;
+
+        drag.angle = a;
+
+        drag.sum += d;
+
+        if (Math.abs(drag.sum) > 5) {
+
+            drag.moved = true;
+
+        }
+
+        while (drag.sum >= 25) {
+
+            select(pos + 1);
+
+            drag.sum -= 25;
+
+        }
+
+        while (drag.sum <= -25) {
+
+            select(pos - 1);
+
+            drag.sum += 25;
+
+        }
+
+    }
+
+);
+
+$("knob").addEventListener(
+
+    "pointerup",
+
+    e => {
+
+        if (!drag ||
+            e.pointerId !== drag.pointerId) return;
+
+        if (!drag.moved) {
+
+            const r =
+
+                $("knob").getBoundingClientRect();
+
+            select(
+
+                pos +
+
+                (e.clientX > r.left + r.width / 2
+
+                    ? 1
+
+                    : -1)
+
+            );
+
+        }
+
+        drag = null;
+
+    }
+
+);
+
+[
+    "pointercancel",
+    "lostpointercapture"
+
+].forEach(eventName => {
+
+    $("knob").addEventListener(
+
+        eventName,
+
+        e => {
+
+            if (drag &&
+                e.pointerId === drag.pointerId) {
+
+                drag = null;
+
+            }
+
+        }
+
+    );
+
+});
+
+/* DRAAIKNOP VIA MUISWIEL */
+
+$("knob").addEventListener(
+
+    "wheel",
+
+    e => {
+
+        e.preventDefault();
+
+        if (e.deltaY !== 0) {
+
+            select(pos + (e.deltaY < 0 ? 1 : -1));
+
+        }
+
+    },
+
+    { passive: false }
+
+);
+
+/* DRAAIKNOP VIA PIJLTJESTOETSEN */
+
+$("knob").addEventListener(
+
+    "keydown",
+
+    e => {
+
+        if ([
+
+            "ArrowUp",
+            "ArrowRight",
+            "ArrowDown",
+            "ArrowLeft"
+
+        ].includes(e.key)) {
+
+            e.preventDefault();
+
+            select(
+
+                pos +
+
+                ([
+
+                    "ArrowUp",
+                    "ArrowRight"
+
+                ].includes(e.key) ? 1 : -1)
+
+            );
+
+        }
+
+        if (e.key === "Home") {
+
+            e.preventDefault();
+
+            select(0);
+
+        }
+
+        if (e.key === "End") {
+
+            e.preventDefault();
+
+            select(8);
+
+        }
+
+    }
+
+);
+
+/* VEILIG LOSLATEN */
+
+window.addEventListener("blur", () => {
+
+    footPointer = null;
+
+    drag = null;
+
+    release();
+
+});
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden) {
+
+        footPointer = null;
+
+        drag = null;
+
+        release();
+
+    }
+
+});
+
+/* INITIALISEREN */
+
+select(0);
+
+update();
+
+})();
+
+</script>
+
+</body>
+</html>
+
