@@ -268,11 +268,11 @@ select {
     border-radius: 4px;
 }
 
-#mode {
-    color: #000;
-}
-#mode.active {
-    color: #176b35;
+#mode { color: #000; }
+#momentary-center { fill: #333; transition: fill .15s; }
+#momentary[aria-checked="true"] #momentary-center {
+    fill: #176b35;
+    filter: drop-shadow(0 0 3px #287b45);
 }
 </style>
 </head>
@@ -467,7 +467,7 @@ select {
         fill="url(#silver)"
         stroke="#eee"/>
 
-    <circle
+    <circle id="momentary-center"
         cx="191.5" cy="99"
         r="8"
         fill="#333"/>
@@ -1074,7 +1074,7 @@ function update() {
 
     );
 
-    $("mode").classList.toggle("active", momentary);
+    
 
     $("mode").textContent =
 
