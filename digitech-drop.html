@@ -249,6 +249,25 @@ select {
 
 }
 
+.button-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0;
+    gap: 8px;
+}
+
+.button-row .number,
+.button-row .reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: 4px;
+}
+
 </style>
 </head>
 
@@ -588,12 +607,11 @@ select {
 
     <div id="strings" class="strings"></div>
 
-    <button class="reset" id="reset">
-        ↺ Standaardstemming
-    </button>
-
-    <div>
+    <div class="button-row">
         <span class="number" id="number">1</span>
+        <button class="reset" id="reset">
+            ↺ Standaardstemming
+        </button>
     </div>
 
     <h4 id="name">E♭ Standaard</h4>
